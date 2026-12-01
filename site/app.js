@@ -9,6 +9,16 @@
     return;
   }
 
+  // ------------------------------------------------------------------ routing state
+  let route = location.hash.startsWith("#/") ? location.hash : "#/";
+  function navigate(to) {
+    route = to;
+    try { if (location.hash !== to) history.pushState(null, "", to); } catch { /* sandboxed viewer */ }
+    render();
+  }
+  window.addEventListener("popstate", () => { if (location.hash.startsWith("#/")) { route = location.hash; render(); } });
+  const EMBEDDED = !!window.PORTAL_EMBEDDED;
+
   // ------------------------------------------------------------------ helpers
   const STATUS = {
     "verified": { label: "Verified", note: "Built from a dedicated Phase-1 discovery pass with real counter/alarm/feature counts." },
@@ -138,7 +148,7 @@
     highlightTree();
   }
   function highlightTree() {
-    const id = (location.hash.match(/^#\/node\/([^?]+)/) || [])[1];
+    const id = (route.match(/^#\/node\/([^?]+)/) || [])[1];
     $tree.querySelectorAll(".active").forEach((e) => e.classList.remove("active"));
     if (id) $tree.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach((e) => e.classList.add("active"));
   }
@@ -275,7 +285,7 @@
       <p class="lede">Every node in the taxonomy, faceted by the front-matter fields from the RAG metadata schema. Stubs show up too, so gaps in coverage are visible.</p>
       <input class="search-input" id="exQ" type="search" placeholder="Search names, tags, owners, source docs and page text…" value="${esc(exState.q)}" aria-label="Search"></div>
       <div class="explorer"><aside id="exFacets"></aside><div><div class="row" style="justify-content:space-between;margin-bottom:8px"><span id="exCount" class="muted small"></span>
-      <span class="row small"><a href="data/chunks.jsonl" download>chunks.jsonl</a>·<a href="data/graph.json" download>graph.json</a>·<a href="data/graph.cypher" download>graph.cypher</a>·<a href="data/copilot_system_prompt.txt" download>copilot prompt</a></span></div>
+      <span class="row small"${EMBEDDED ? " hidden" : ""}><a href="data/chunks.jsonl" download>chunks.jsonl</a>·<a href="data/graph.json" download>graph.json</a>·<a href="data/graph.cypher" download>graph.cypher</a>·<a href="data/copilot_system_prompt.txt" download>copilot prompt</a></span></div>
       <div class="table-wrap"><table class="results"><thead><tr><th>Node</th><th>Status</th><th>Owner</th><th>Level</th><th>KPIs</th><th>Alarms</th><th>Features</th></tr></thead><tbody id="exRows"></tbody></table></div></div></div>`;
   }
   function wireExplore() {
@@ -298,7 +308,7 @@
         cb.checked ? s.add(cb.value) : s.delete(cb.value); draw();
       }));
       $main.querySelector("#exClear").addEventListener("click", () => { exState.sel = {}; exState.q = ""; $main.querySelector("#exQ").value = ""; draw(); });
-      $main.querySelectorAll("[data-go]").forEach((tr) => tr.addEventListener("click", () => { location.hash = "#/node/" + tr.dataset.go; }));
+      $main.querySelectorAll("[data-go]").forEach((tr) => tr.addEventListener("click", () => { navigate("#/node/" + tr.dataset.go); }));
     };
     $main.querySelector("#exQ").addEventListener("input", (e) => { exState.q = e.target.value; draw(); });
     draw();
@@ -347,7 +357,7 @@
   }
   function wireAsk(params) {
     const form = $main.querySelector("#askForm");
-    form.addEventListener("submit", (e) => { e.preventDefault(); location.hash = "#/ask?q=" + encodeURIComponent($main.querySelector("#askQ").value); });
+    form.addEventListener("submit", (e) => { e.preventDefault(); navigate("#/ask?q=" + encodeURIComponent($main.querySelector("#askQ").value)); });
     const q = params.get("q");
     if (!q) return;
     const res = search(q);
@@ -522,7 +532,7 @@
 
   // ------------------------------------------------------------------ router
   function render() {
-    const raw = location.hash.replace(/^#/, "") || "/";
+    const raw = route.replace(/^#/, "") || "/";
     const [path, qs] = raw.split("?");
     const params = new URLSearchParams(qs || "");
     const parts = path.split("/").filter(Boolean);
@@ -551,6 +561,12 @@
     if (view !== "graph") window.scrollTo(0, 0);
   }
   renderTree();
-  window.addEventListener("hashchange", render);
+  // Route lives in `route`; location.hash mirrors it when the host allows (some embedded viewers strip "#/..." hashes).
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/") && location.hash !== route) { route = location.hash; render(); } });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); navigate(a.getAttribute("href"));
+  });
   render();
 })();

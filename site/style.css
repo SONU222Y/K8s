@@ -48,6 +48,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, pre { font-family: var(--mono); font-size: .88em; }
@@ -55,8 +56,8 @@ h1, h2, h3 { line-height: 1.25; }
 button { font: inherit; color: inherit; }
 
 /* top bar */
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px;
-  height: 56px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; align-items: center; gap: 14px;
+  height: 56px; padding-block: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent);
@@ -259,7 +260,7 @@ table.results tr.clickable:hover td { background: var(--surface-2); }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; position: fixed; inset: 56px 0 0 0; z-index: 15; width: 100%; height: auto; }
   .layout.nav-open .sidebar { display: block; }
-  main { padding: 18px 16px 48px; }
+  main { padding-block: 18px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   h1.title, .hero h1 { font-size: 22px; }
   .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .explorer { grid-template-columns: minmax(0, 1fr); }
