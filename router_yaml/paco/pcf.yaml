@@ -1,0 +1,87 @@
+product: pcf
+agent: paco_worker
+domain: PACO
+aliases:
+- pcf
+- policy control function
+- pcrf   # [VERIFY] PACO-only term in the run's wrong rows; check IMS queries
+- policy and charging rules function
+display: PCF
+components:
+- pcf-eval-policy
+- pcfgw
+- pcfmgmt
+- pcfsm
+- pcfam
+- pcfue
+interfaces:
+- N7
+- N15
+- N5
+- Npcf
+- Gx   # PCRF role; not bare
+- Rx   # IMS word, never bare
+kpi_topics:
+- pcf am policy association
+- pcf sm policy association
+- pcf policy evaluation
+- pcf udr discovery
+- pcf bsf binding updates
+na:
+  alarm.explain: no alarm names known for this product
+  symptom.report: no scenario symptoms for this product yet
+kpis:
+- name: PCFSM_POLICYEVAL_SUCCESS_RESPONSE_RCVD_COUNT
+  human: policyeval success response rcvd count
+  bare: true
+  src: db:xa_counters
+- name: PCFAM_AMF_INVALIDMSG_REQUEST_RCVD_COUNT
+  human: amf invalidmsg request rcvd count
+  bare: true
+  src: db:xa_counters
+- name: PCFAM_UDR_DISCOVERY_REQUEST_SENT_COUNT
+  human: udr discovery request sent count
+  bare: true
+  src: db:xa_counters
+- name: PCFSM_UDSF_CONFLICT_RESPONSE
+  human: udsf conflict response
+  bare: true
+  src: db:xa_counters
+- name: PCF_POL_AUTH_UNSUB_REQ_COUNT
+  human: pol auth unsub req count
+  bare: true
+  src: db:xa_counters
+- name: PCF_POL_AUTH_DELETE_REQ_COUNT
+  human: pol auth delete req count
+  bare: true
+  src: db:xa_counters
+- name: PCFAM_AMF_DELETE_ERROR_REQUEST_PARAMETERS
+  human: amf delete error request parameters
+  bare: true
+  src: db:xa_counters
+- name: PCFSM_UDSF_TIMER_CREATE_ERROR_RESPONSE
+  human: udsf timer create error response
+  bare: true
+  src: db:xa_counters
+- name: PCF_NBSF_UPDTE_SUCC_RESP_COUNT
+  human: nbsf updte succ resp count
+  bare: true
+  src: db:xa_counters
+- name: PCFAM_AMF_CREATE_SUCCESS_RESPONSE_SENT_COUNT
+  human: amf create success response sent count
+  bare: true
+  src: db:xa_counters
+symptoms:
+- text: PCF is not responding to Diameter requests
+  scn: SD_00495-BSF-to-PCF_Diameter_Connectivity
+  self: true
+- text: Diameter link to PCF not establishing
+  scn: SD_00495-BSF-to-PCF_Diameter_Connectivity
+  self: true
+- text: Rx interface is down
+  scn: SD_00495-BSF-to-PCF_Diameter_Connectivity
+  self: false
+bare_interfaces:
+- N7
+- N15
+- Npcf

@@ -1,0 +1,23 @@
+product: sepp
+agent: paco_worker
+domain: PACO
+aliases:
+- sepp
+- security edge protection proxy
+display: SEPP
+components:
+- sepp-n
+- sepp-nf
+interfaces:
+- N32
+kpi_topics:
+- sepp n32-c handshake
+- sepp n32-f message forwarding
+- sepp roaming partner connections
+- sepp tls and prins protection
+na:
+  kpi.show: no KPI or counter names known for this product
+  alarm.explain: no alarm names known for this product
+  symptom.report: no scenario symptoms for this product yet
+bare_interfaces:
+- N32

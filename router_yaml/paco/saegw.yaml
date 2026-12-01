@@ -1,0 +1,19 @@
+product: saegw
+agent: paco_worker
+domain: PACO
+aliases:
+- saegw
+- sae-gw
+- sae gateway
+display: SAEGW
+components: []
+interfaces:
+- S5
+- S8
+- Sxa
+- Sxb
+kpi_topics: []
+na:
+  kpi.show: no KPI or counter names known for this product
+  alarm.explain: no alarm names known for this product
+  symptom.report: no scenario symptoms for this product yet

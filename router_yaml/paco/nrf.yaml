@@ -1,0 +1,107 @@
+product: nrf
+agent: paco_worker
+domain: PACO
+aliases:
+- nrf
+- nf repository function
+- network repository function
+display: NRF
+components:
+- nrf-mgmt
+- nrf-discovery
+- nrf-sn
+interfaces:
+- Nnrf
+- SBI
+kpi_topics:
+- nf discovery success rate
+- nf registration count
+alarms:
+- name: EID_NF_UNHEALTHY
+  human: nf unhealthy
+  bare: false
+  src: scn:paco-vocab
+- name: EID_NF_OOS
+  human: nf out of service
+  bare: false
+  src: scn:paco-vocab
+config_objects:
+- nf profile
+- heartbeat timer
+doc_topics:
+- nf registration and discovery
+symptoms:
+- text: NRF discovery failures reported for AUSF, NSSF, UDM, UDR, SMF, or UPF.
+  scn: SD_00230-PACO-NRF-Registration
+  self: true
+- text: One or more NRF pods restarted
+  scn: SD_00470-Verify_NRF_Health_Check
+  self: true
+- text: Pod status not in Running state
+  scn: SD_00470-Verify_NRF_Health_Check
+  self: false
+- text: 5GC subscriber registration is failing.
+  scn: SD_00230-PACO-NRF-Registration
+  self: false
+- text: Active/Standby role not shown
+  scn: SD_00470-Verify_NRF_Health_Check
+  self: false
+- text: Intermittent 5G service issues reported.
+  scn: SD_00378-PACO-5GC-Health-Check
+  self: false
+- text: NF registration missing or deregistered
+  scn: SD_00470-Verify_NRF_Health_Check
+  self: false
+- text: NRF to UDSF link not established
+  scn: SD_00470-Verify_NRF_Health_Check
+  self: true
+- text: Network functions are not discoverable via NRF.
+  scn: SD_00230-PACO-NRF-Registration
+  self: true
+- text: Suspected pod restarts or instability in 5G Core components.
+  scn: SD_00378-PACO-5GC-Health-Check
+  self: false
+- text: Need to validate overall 5G Core health status.
+  scn: SD_00378-PACO-5GC-Health-Check
+  self: false
+kpis:
+- name: NRF_OTHER_INACTIVE_ROLE_SWITCHED_COUNT
+  human: other inactive role switched count
+  bare: true
+  src: db:xa_counters
+- name: NRF_OTHER_RESPONSE_CREATED_SENT_COUNT
+  human: other response created sent count
+  bare: true
+  src: db:xa_counters
+- name: NRF_AT_RESPONSE_OK_SENT_COUNT
+  human: at response ok sent count
+  bare: true
+  src: db:xa_counters
+- name: NRF_NRF_NTF_REQUEST_RCVD_TOTAL
+  human: nrf ntf request rcvd total
+  bare: true
+  src: db:xa_counters
+- name: NRF_DISCOVERY_RESPONSE_OK_SENT_COUNT
+  human: discovery response ok sent count
+  bare: true
+  src: db:xa_counters
+- name: NRF_OTHER_ACTIVE_ROLE_SWITCHED_COUNT
+  human: other active role switched count
+  bare: true
+  src: db:xa_counters
+- name: NRF_NRF_NTF_RESPONSE_INVALID_SENT_COUNT
+  human: nrf ntf response invalid sent count
+  bare: true
+  src: db:xa_counters
+- name: NRF_SUBSCRIPTION_CREATE_REQUEST_RCVD_TOTAL
+  human: subscription create request rcvd total
+  bare: true
+  src: db:xa_counters
+- name: NRF_DELETED_SUBSCRIPTIONS_COUNT
+  human: deleted subscriptions count
+  bare: true
+  src: db:xa_counters
+- name: NRF_OTHER_RESPONSE_INVALID_SENT_COUNT
+  human: other response invalid sent count
+  bare: true
+  src: db:xa_counters

@@ -1,0 +1,84 @@
+product: udsf
+agent: paco_worker
+domain: PACO
+aliases:
+- udsf
+- unstructured data storage function
+display: UDSF
+components:
+- udsf-core
+- udsf-mgmt
+- udsf-tscoor
+- udsf-tsman
+interfaces:
+- N18
+- Nudsf
+kpi_topics:
+- udsf record operations
+- udsf timer service
+- udsf crdl couchbase storage
+alarms:
+- name: Fault_Udsf-Mvnr-CouchbaseServiceConnectionDown
+  human: udsf couchbase service connection down
+  bare: true   # REVIEW: bare true: product name inside alarm name; human prefixed ('couchbase' alone pulls to platform/mde)
+  src: scn:SD_00103
+symptoms:
+- text: UPF UDSF link down
+  scn: SD_00111_Check_UDSF_Connection_with_UPF
+  self: true
+- text: UDSF core pods restarting
+  scn: SD_00111_Check_UDSF_Connection_with_UPF
+  self: true
+- text: Stale IP entries in UDSF
+  scn: SD_00194-Indentify_stale_IP_in_UDSF
+  self: true
+- text: Improper IP release after session teardown
+  scn: SD_00194-Indentify_stale_IP_in_UDSF
+  self: false
+- text: Couchbase connection is down.
+  scn: SD_00103-Analyse-reason-for-Fault_Udsf-Mvnr-CouchbaseServiceConnectionDown
+  self: false
+kpis:
+- name: UDSF_DIAG_COUNT
+  human: diag count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_MGMT_RSP_NOT_SUPPORTED_COUNT
+  human: mgmt rsp not supported count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_TS_EXP_RETRANSMIT_PLANNED_TOTAL
+  human: ts exp retransmit planned total
+  bare: true
+  src: db:xa_counters
+- name: UDSF_TS_SHOW_EXEC_COUNT
+  human: ts show exec count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_MGMT_RSP_BAD_REQUEST_COUNT
+  human: mgmt rsp bad request count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_OP_GET_COUNT
+  human: op get count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_TS_UNKNOWN_TOTAL
+  human: ts unknown total
+  bare: true
+  src: db:xa_counters
+- name: UDSF_TS_EXP_RESCHEDULED_TOTAL
+  human: ts exp rescheduled total
+  bare: true
+  src: db:xa_counters
+- name: UDSF_TS_EXP_RESCHEDULED_COUNT
+  human: ts exp rescheduled count
+  bare: true
+  src: db:xa_counters
+- name: UDSF_OP_STATUS_COUNT
+  human: op status count
+  bare: true
+  src: db:xa_counters
+bare_interfaces:
+- N18
+- Nudsf

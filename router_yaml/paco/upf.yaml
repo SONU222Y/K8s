@@ -1,0 +1,123 @@
+product: upf
+agent: paco_worker
+domain: PACO
+aliases:
+- upf
+- user plane function
+- upf combo
+display: UPF
+components:
+- upf-dpe
+- upf-audit
+interfaces:
+- N3
+- N4
+- N6
+- N9
+kpis:
+- name: UPF_DL_RX_BIT_RATE_BPS
+  human: downlink receive bit rate
+  bare: true
+  src: db:kpi_definitions
+- name: UPF_UL_TX_BIT_RATE_BPS
+  human: uplink transmit bit rate
+  bare: true
+  src: db:kpi_definitions
+- name: UPF_N4_SESSION_ACTIVE_SESSION_COUNT
+  human: active n4 session count
+  bare: true
+  src: db:kpi_definitions
+- name: UPF_GTPV1_PDU_RCVD_COUNT
+  human: gtpv1 pdu rcvd count
+  bare: true
+  src: db:xa_counters
+- name: UPF_L2TP_INV_ICRP_MSG_RCVD_COUNT
+  human: l2tp inv icrp msg rcvd count
+  bare: true
+  src: db:xa_counters
+- name: UPF_ROUTE_VRF_ADV_COUNT
+  human: route vrf adv count
+  bare: true
+  src: db:xa_counters
+- name: UPF_L2TP_INV_STOPCN_MSG_RCVD_COUNT
+  human: l2tp inv stopcn msg rcvd count
+  bare: true
+  src: db:xa_counters
+- name: UPF_DL_NON_MATCH_DEST_ADDR_OCTET_DROP_COUNT
+  human: dl non match dest addr octet drop count
+  bare: true
+  src: db:xa_counters
+- name: UPF_PFCP_SESSION_MCS_COUNT
+  human: pfcp session mcs count
+  bare: true
+  src: db:xa_counters
+- name: UPF_N4_SESSION_COLOCATED_SESSION_COUNT
+  human: n4 session colocated session count
+  bare: true
+  src: db:xa_counters
+kpi_topics:
+- upf packet drop
+- upf throughput
+alarms:
+- name: Fault_Upf-Mvnr_UpfBGPNeighbourDown
+  human: upf bgp neighbour down
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00110
+- name: Fault_Upf-Mvnr_DataPlaneInterfaceDown
+  human: upf data plane interface down
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00112
+- name: Fault_Upf-Mvnr_K8sApiLinkDown
+  human: upf k8s api link down
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00113
+config_objects:
+- retry profile
+- bgp neighbor
+doc_topics:
+- upf packet forwarding
+- upf bgp routing
+symptoms:
+- text: UPF pod restarts or OOMKilled events observed
+  scn: SD_00169-upf-pod-utilization
+  self: true
+- text: BGP session to upstream router/switch flapping or staying down
+  scn: SD_00110-Analyse-reason-for-Fault_Upf-Mvnr_UpfBGPNeighbourDown
+  self: false
+- text: Data plane interface state showing DOWN or LOWERLAYERDOWN
+  scn: SD_00112-upf-dataplane-interface-down
+  self: false
+- text: UPF traffic forwarding affected due to missing BGP routes
+  scn: SD_00110-Analyse-reason-for-Fault_Upf-Mvnr_UpfBGPNeighbourDown
+  self: true
+- text: N3 / N6 / N9 MPLS traffic dropping or asymmetrically routed
+  scn: SD_00430_Investigate_UPF_LDP_Neighbor_Down
+  self: false
+- text: GTP-U tunnel errors or TEID mismatches in UPF logs
+  scn: SD_00457_UPF_PACKET_DROP
+  self: true
+- text: No new prefixes advertised or learned
+  scn: SD_00437_UPF_BGP_Update_Failed_Investigation
+  self: false
+- text: UPF reports Mvnr_LIServerConnectionDown alarm
+  scn: SD_00428-PACO-Fault_Upf-Mvnr_LIServerConnectionDown
+  self: true
+- text: N3 / N6 / N4 traffic blackholing or asymmetrically routed
+  scn: SD_00433-investigate_Fault_Upf-Mvnr_OSPFNeighborDown
+  self: false
+- text: LDP discovery (Hello) not seen for the peer transport address
+  scn: SD_00430_Investigate_UPF_LDP_Neighbor_Down
+  self: false
+- text: UPF status updates and control operations may be delayed or unavailable.
+  scn: SD_00113_Analyse_reason_for_Fault_Upf-Mvnr_K8sApiLinkDown
+  self: true
+- text: Alarm 'NoResourceAvailable' is raised with severity CRITICAL
+  scn: SD_00423_Investigate_UPF_No_Resource_Available
+  self: false
+- text: Memory usage grows continuously over time
+  scn: SD_00169-upf-pod-utilization
+  self: false
+bare_interfaces:
+- N4
+- N6
+- N9

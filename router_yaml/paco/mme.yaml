@@ -1,0 +1,257 @@
+product: mme
+agent: paco_worker
+domain: PACO
+aliases:
+- mme
+- mobility management entity
+display: MME
+components:
+- mmeam
+- mmeapp
+- s1apre
+- sgsapre
+interfaces:
+- S1-MME
+- S6a
+- S11
+- SGs
+- S10
+kpi_topics:
+- mme attach success rate
+- mme service request success rate
+- mme tracking area update success
+- mme handover success rate
+alarms:
+- name: Fault_Mme-Mvnr_SgsapVlrUnavailable
+  human: mme sgsap vlr unavailable
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:Fault_Mme-Mvnr_SgsapVlrUnavailable
+- name: Fault_MMEAM-Mavenir_SctpAssocDown
+  human: mme s1 sctp association down
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00084
+config_objects:
+- epc_mme_subscriber_profile
+- epc_mme_local_static_cache
+- epc_mme_static_vnfid_mapping
+- epc_mme_qci_paging_config
+- epc_mme_decor_config
+- sctpRemoteEndpoint
+- sctpAssoc
+- gtpc_stack
+- epc_mme_arp_to_paging_priority
+- epc_mme_paging_profile
+- epc_mme_local_qos_profile
+- epc_mme_tai
+- sgsapPeer
+- epc_mme_plmn_config
+- epc_mme_supported_plmns
+- epc_mme_location_area
+- epc_mme_apn_profile
+- epc_mme_voice_centric_profile
+- gtpc_rmt_server
+- diam_realm
+doc_topics:
+- mme attach procedure
+- mme tracking area update
+- mme lawful intercept interface
+symptoms:
+- text: MME Initial attach Rejection
+  scn: SD_00099-PACO-Check-Initial-Attach-Reject-cause-codes-at-MME-and-fetch-sample-IMSIs-affected-to-enable-TRL
+  self: true
+- text: Service Request Rejection at MME
+  scn: SD_00160-PACO-MME_Service_Request-Reject_CauseCode_Analysis
+  self: true
+- text: S1AP connectivity lost to eNodeB
+  scn: SD_00084-PACO-Analyse-reason-for-Fault_MMEAM-Mavenir_SctpAssocDown
+  self: false
+- text: TAU Rejection at MME
+  scn: SD_00354-PACO-Check-TAU-Reject-cause-codes-at-MME-fetch-sample-IMSIs-affected-to-enable-TRL
+  self: true
+- text: S1AP Attach Success Rate KPI dropped below threshold
+  scn: SD_00463-Data-S1AP-Attach-SR
+  self: false
+- text: Increase in S1AP Attach failure counters on MME
+  scn: SD_00463-Data-S1AP-Attach-SR
+  self: true
+- text: Memory usage grows continuously over time
+  scn: SD_00223-PACO-MME_Pod_Utilization
+  self: false
+- text: Servcie Request Rejection at MME
+  scn: SD_00160-PACO-MME_Service_Request-Reject_CauseCode_Analysis
+  self: true
+- text: Probable Cause- Reset received from peer VLR.
+  scn: Fault_Mme-Mvnr_SgsapVlrUnavailable
+  self: false
+- text: 'Alarm: MME Handover SR KPI Degrade with CRITICAL severity'
+  scn: SD_00462_Analyze-KPI-drop-MME-Handover-success-rate
+  self: true
+- text: MME service instability under load
+  scn: SD_00223-PACO-MME_Pod_Utilization
+  self: true
+- text: EID_GTPC_PATH_DOWN alarm  -  GTP-C path down on S11
+  scn: SD_00227-MME_Link_Down_Alert
+  self: false
+- text: MME pod restart, OOMKilled, or HA sync alarms
+  scn: SD_00462_Analyze-KPI-drop-MME-Handover-success-rate
+  self: true
+- text: no connection with SGW/SMF
+  scn: SD_00237-PACO_MME-SGW_Selection_Failure
+  self: false
+config_params:
+- table: gtpc_stack
+  name: echotimer
+- table: epc_mme_paging_profile
+  name: n3413_paging_retries
+- table: epc_mme_local_qos_profile
+  name: apn_ambr_dl
+- table: sctpGeneral
+  name: hbInterval
+- table: epc_mme_tai
+  name: end_tac
+- table: epc_mme_plmn_config
+  name: sms_register_req_type
+- table: sgsapPeer
+  name: state
+- table: epc_mme_location_area
+  name: lac
+config_src: 'cms config xml snapshot (structure only): catalog/_proposals/config_mme.yaml'
+kpis:
+- name: MM_REGISTERED_SUB_NBR_CURRENT
+  human: mm registered sub nbr current
+  bare: true
+  src: db:kpi_definitions
+- name: IMSI_PLMN_ID_MM_TAU_ATT
+  human: imsi plmn id mm tau att
+  bare: true
+  src: db:kpi_definitions
+- name: NAS_RCV_ATTACH_REQUEST
+  human: nas rcv attach request
+  bare: true
+  src: db:kpi_definitions
+- name: IMSI_PLMN_ID_MM_ITAU_ATT
+  human: imsi plmn id mm itau att
+  bare: true
+  src: db:kpi_definitions
+- name: APN_SM_ACT_DEFAULT_EPS_BEARER_PDN_CONN_ATT
+  human: apn sm act default eps bearer pdn conn att
+  bare: true
+  src: db:kpi_definitions
+- name: TAI_MM_EPS_ATTACH_FAIL_EMM_CAUSE_20_E
+  human: tai mm eps attach fail emm cause 20 e
+  bare: true
+  src: db:xa_counters
+- name: TAI_MM_COMB_ATTACH_WO_PDN_FAIL_EMM_CAUSE_5_E
+  human: tai mm comb attach wo pdn fail emm cause 5 e
+  bare: true
+  src: db:xa_counters
+- name: TAI_SRVCCHO_MME_SUCC_TO_GERAN_WITH_DTM_HO
+  human: tai srvccho mme succ to geran with dtm ho
+  bare: true
+  src: db:xa_counters
+- name: S1_SND_UE_CONTEXT_RESUME_FAIL
+  human: s1 snd ue context resume fail
+  bare: true
+  src: db:xa_counters
+- name: S1_RCV_MME_CONFIG_UPDATE_FAIL_UNSPECIFIED
+  human: s1 rcv mme config update fail unspecified
+  bare: true
+  src: db:xa_counters
+# moved from paco_common: TRL events are MME procedures (attach, TAU, CSFB, S1/inter-RAT handover, ISD/DSD)
+- name: TRL_EVENT_CLR_SUCCESS
+  human: trl event clr success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_SUCCESS
+  human: trl event success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_ISD_FAILURE
+  human: trl event isd failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_LTE_TO_GERAN_HO_FAILURE
+  human: trl event lte to geran ho failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_ISD_SUCCESS
+  human: trl event isd success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_PATH_SWITCH_FAILURE
+  human: trl event path switch failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_DDN_FAILURE
+  human: trl event ddn failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_UTRAN_TO_LTE_HO_FAILURE
+  human: trl event utran to lte ho failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_DSD_SUCCESS
+  human: trl event dsd success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_GERAN_TO_LTE_HO_FAILURE
+  human: trl event geran to lte ho failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_MBC_SUCCESS
+  human: trl event mbc success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_INTER_LTE_TARGET_HO_FAILURE
+  human: trl event inter lte target ho failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_UTRAN_TO_LTE_HO_SUCCESS
+  human: trl event utran to lte ho success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_GUTI_REALLOC_SUCCESS
+  human: trl event guti realloc success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_ERAB_MOD_INDICATION_SUCCESS
+  human: trl event erab mod indication success
+  bare: true
+  src: pdf
+- name: TRL_EVENT_INTRA_LTE_HO_FAILURE
+  human: trl event intra lte ho failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_EXT_SERVICE_REQUEST_REJECT
+  human: trl event ext service request reject
+  bare: true
+  src: pdf
+- name: TRL_EVENT_SERVICE_REQUEST_REJECT
+  human: trl event service request reject
+  bare: true
+  src: pdf
+- name: TRL_EVENT_DELETE_BEARER_REQUEST_FAILURE
+  human: trl event delete bearer request failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_ITAU_TGT_MME_REJECT
+  human: trl event itau tgt mme reject
+  bare: true
+  src: pdf
+- name: TRL_EVENT_PDN_DISCONN_REJECT
+  human: trl event pdn disconn reject
+  bare: true
+  src: pdf
+- name: TRL_EVENT_CREATE_BEARER_REQUEST_FAILURE
+  human: trl event create bearer request failure
+  bare: true
+  src: pdf
+- name: TRL_EVENT_CSFB_FAILURE
+  human: trl event csfb failure
+  bare: true
+  src: pdf
+bare_interfaces:
+- S1-MME
+- S11
+- SGs
+- S10

@@ -1,0 +1,23 @@
+product: nssf
+agent: paco_worker
+domain: PACO
+aliases:
+- nssf
+- network slice selection function
+display: NSSF
+components:
+- nssf-nsselection
+- nssf-nssaiavailability
+interfaces:
+- N22
+- N31
+kpi_topics:
+- nssf slice selection
+- nssf nssai availability
+na:
+  kpi.show: no KPI or counter names known for this product
+  alarm.explain: no alarm names known for this product
+  symptom.report: no scenario symptoms for this product yet
+bare_interfaces:
+- N22
+- N31

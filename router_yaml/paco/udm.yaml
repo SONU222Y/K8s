@@ -1,0 +1,71 @@
+product: udm
+agent: paco_worker
+domain: PACO
+aliases:
+- udm
+- unified data management
+display: UDM
+components:
+- udm-sdm
+- udm-ueau
+- udm-uecm
+interfaces:
+- N8
+- N10
+- N13
+- Nudm
+kpi_topics:
+- udm authentication vector generation success
+- udm subscription data retrieval (sdm)
+- udm ue context management registration (uecm)
+alarms:
+- name: Fault_Udm-Mvnr_PrometheusLinkDown
+  human: udm prometheus link down
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00101
+- name: EID_NF_UNHEALTHY
+  human: nf unhealthy
+  bare: false
+  src: scn:paco-vocab
+config_objects:
+- subscriber profile
+doc_topics:
+- udm 5g authentication (ueau)
+- udm subscription data management (sdm)
+- udm suci de-concealment (sidf) and supi
+symptoms:
+- text: One or more Udm pods not in Running/Ready state
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: true
+- text: Udm unable to establish or maintain connection with Prometheus for metrics
+    scraping
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: true
+- text: POD Status Not in running state
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: false
+- text: Errors or warnings related to Prometheus down observed in Udm logs
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: true
+- text: Udm unable to establish or maintain connection with Promethesus for metrics
+    scraping
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: true
+- text: CRDL Link Down or related connectivity alarm observed
+  scn: SD_00101_Analyse_reason_for_Fault_Udm-Mvnr_PrometheusLinkDown
+  self: false
+# + from troubleshooting tree C1 and the 5G registration failure table (Telecom_Foundations.html, from your docs)
+- text: UDM unreachable from AUSF, authentication vectors cannot be generated (UdmLinkDown on the AUSF)
+  scn: doc:Telecom_Foundations#tree-C1
+  self: true
+- text: UDM subscription data (SDM get) or UECM registration fails during 5G registration
+  scn: doc:Telecom_Foundations#registration-failure-table
+  self: true
+- text: UDM cannot read subscriber or authentication data from the UDR
+  scn: doc:Telecom_Foundations#break-it
+  self: true
+bare_interfaces:
+- N8
+- N10
+- N13
+- Nudm

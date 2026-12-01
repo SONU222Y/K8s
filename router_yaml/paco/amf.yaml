@@ -1,0 +1,89 @@
+product: amf
+agent: paco_worker
+domain: PACO
+aliases:
+- amf
+- access and mobility management function
+display: AMF
+components:
+- amf-comm
+- amf-n2iwf
+- amf-slicemgmt
+- amf-gw
+interfaces:
+- N1
+- N2
+- N8
+- N11
+- N26
+kpi_topics:
+- amf 5g registration success rate
+- amf pdu session establishment
+- amf n2 handover
+- amf paging success rate
+alarms:
+- name: Fault_Amf-Mvnr_N2LinkDown
+  human: amf n2 link down
+  bare: true   # REVIEW: bare true: product name is inside the alarm name; human prefixed
+  src: scn:SD_00425
+- name: N26ThrottlingThresholdBreach
+  human: amf n26 throttling threshold breach
+  bare: true   # REVIEW: bare true: N26 exists only between AMF and MME
+  src: scn:SD_00429
+- name: SliceManagementServiceUnavailable
+  human: amf slice management service unavailable
+  bare: false
+  src: scn:SD_00434
+config_objects:
+- slice
+- plmn
+- timer profile
+doc_topics:
+- amf 5g registration procedure
+- amf network slice management
+- amf lawful intercept counters
+symptoms:
+- text: AMF pod restarts or frequent failovers
+  scn: SD_00209_AMF_Pod_Health_Check_5G_Core
+  self: true
+- text: 5G UE registration failures at the AMF
+  scn: SD_00022-PACO-Check-Registration-Reject-with-cause-27-(N1_mode_not_allowed)-for-amf
+  self: false
+- text: Alarm N2LinkDown raised for a specific gNB
+  scn: SD_00425-Fault_Amf-Mvnr_N2LinkDown
+  self: false
+- text: PDU session establishment failing for UEs requiring specific network slices
+  scn: SD_00434_AMF_Slice_Management_Service_Unavailable
+  self: false
+- text: Radio connection to a gNB is lost
+  scn: SD_00425-Fault_Amf-Mvnr_N2LinkDown
+  self: false
+- text: N1 mode not allowed errors
+  scn: SD_00022-PACO-Check-Registration-Reject-with-cause-27-(N1_mode_not_allowed)-for-amf
+  self: false
+- text: User not found errors
+  scn: SD_00022-PACO-Check-Registration-Reject-with-cause-27-(N1_mode_not_allowed)-for-amf
+  self: false
+- text: AMF related alarms raised
+  scn: SD_00209_AMF_Pod_Health_Check_5G_Core
+  self: true
+- text: gNBs failing to register or flapping
+  scn: SD_00209_AMF_Pod_Health_Check_5G_Core
+  self: false
+- text: UEs served by the affected gNB cannot register or maintain sessions
+  scn: SD_00425-Fault_Amf-Mvnr_N2LinkDown
+  self: false
+- text: Ping to gNB (peer IP) from AMF fails
+  scn: SD_00425-Fault_Amf-Mvnr_N2LinkDown
+  self: true
+- text: 5GMM cause 27 rejects
+  scn: SD_00022-PACO-Check-Registration-Reject-with-cause-27-(N1_mode_not_allowed)-for-amf
+  self: false
+kpis: []
+na:
+  kpi.show: no AMF counter names in the catalog yet; VCM_* platform counters live in paco_common
+bare_interfaces:
+- N1
+- N8
+- N11
+- N26

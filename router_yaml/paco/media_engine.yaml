@@ -1,0 +1,930 @@
+product: media_engine
+agent: paco_worker
+domain: PACO
+# PACO run (Paco_out_3): 210 Media Engine rows, 168 wrong (80.0%) -> ims 112, mde 39, cms 9, platform 4, mco 2, ran 2.
+# Mean confidence of wrong rows 0.487: the router had no Media Engine knowledge and fell back to ims.
+# "media engine", nat44, nat64, cgnat, vrf, bfd, hairpinning are in 0 IMS/MCO/MDE queries -> safe anchors.
+# NAT44 rows 36/50 wrong (ims 32), NAT64 36/48 (ims 34), security 15/17, VRF 11/11, memory 16/17, pool stats 8/8,
+# BFD 9/13 (mde 8), config/CLI 16/20 (cms 8, mde 7). "media" alone is an IMS word (36 queries), so only the full name anchors.
+aliases:
+- media engine
+- mavenir media engine
+- media-engine
+- cgnat
+- carrier grade nat
+- cg-nat
+- gi-lan nat   # + deployment role from the product description
+display: Media Engine
+components:
+- cgnat instance
+- vem   # VNF element manager, provisioning CLI and REST
+- vpp fast path
+- tcp optimizer
+- opensaf ha   # high availability framework
+interfaces:
+- SGi   # internal and external sides; shared with PGW/UPF, same worker
+- BGP
+- BFD
+- syslog
+- SNMP
+- REST
+kpi_topics:
+- media engine nat44 statistics
+- media engine nat64 statistics
+- cgnat nat drops
+- cgnat pool stats
+- cgnat port block allocation
+- cgnat address and port mapping
+- cgnat per-subscriber session limits
+- nat hairpinning
+- nat inbound refresh
+- nat filtering mode
+- media engine alg sessions
+- cgnat sip alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat dns alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat ftp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat tftp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat pptp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat rtsp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- media engine fragment drops
+- media engine security drops
+- media engine vrf drops
+- media engine memory pool usage
+- media engine tcp optimizer flows
+- media engine bgp neighbors
+- media engine bfd sessions
+- nat44 and nat64 throughput pps and bps
+- cgnat syslog logging
+- esp gre tcp udp icmp translations
+alarms:
+- name: EID_HA_State_Assigned_ACTIVE
+  human: media engine ha state assigned active
+  bare: false   # REVIEW: generic HA/platform alarm name; IMS EID rows went to paco 32 times [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- name: EID_HA_State_Assigned_STANDBY
+  human: media engine ha state assigned standby
+  bare: false   # REVIEW: generic HA/platform alarm name; IMS EID rows went to paco 32 times [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- name: EID_HA_MEMBER_UNAVAILABLE
+  human: media engine ha member unavailable
+  bare: false   # REVIEW: generic HA/platform alarm name; IMS EID rows went to paco 32 times [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- name: EID_CONN_DB_FAIL
+  human: media engine database connection failed
+  bare: false   # REVIEW: generic HA/platform alarm name; IMS EID rows went to paco 32 times [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- name: EID_CONN_BROKEN_COMPS
+  human: media engine inter-component connection broken
+  bare: false   # REVIEW: generic HA/platform alarm name; IMS EID rows went to paco 32 times [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- name: EID_natPoolsThresholdHighReached
+  human: cgnat pool threshold high reached
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: ME_CGNAT_POOL_THRESHOLD_ALARM
+  human: cgnat pool threshold alarm
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: EID_natAddressPortMappingThresholdHighReached
+  human: cgnat address port mapping threshold reached
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: ME_CGNAT_MAPPING_THRESHOLD_ALARM
+  human: cgnat mapping threshold alarm
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: EID_natMaxSessionReached
+  human: cgnat max sessions reached
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: ME_CGNAT_SESSION_THRESHOLD_ALARM
+  human: cgnat session threshold alarm
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: EID_natv2InstanceFragmentBehavior
+  human: cgnat fragment threshold crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: EID_natv2LimitSubscriberActives
+  human: cgnat active subscriber limit reached
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: ME_CGNAT_SUBSCRIBER_THRESHOLD_ALARM
+  human: cgnat subscriber threshold alarm
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- name: NEIGHBOR_CONNECTION_LOST
+  human: media engine bgp neighbor connection lost
+  bare: false   # REVIEW: generic BGP alarm name, no product prefix
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#bgp"
+- name: NEIGHBOR_PREFIX_MAX_THRESHOLD_CROSSED
+  human: bgp neighbor max prefix threshold crossed
+  bare: false   # REVIEW: generic BGP alarm name, no product prefix
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#bgp"
+- name: BGP_MEMORY_THRESHOLD_CROSSED
+  human: bgp memory threshold crossed
+  bare: false   # REVIEW: generic BGP alarm name, no product prefix
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#bgp"
+- name: TCPOPT_IP4_PKTS_IN_USE_CROSSED
+  human: tcp optimizer ipv4 packet pool usage crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_IP6_PKTS_IN_USE_CROSSED
+  human: tcp optimizer ipv6 packet pool usage crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_SEGMENTS_IN_USE_CROSSED
+  human: tcp optimizer segments usage crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_ACTIVE_SESSIONS_CROSSED
+  human: tcp optimizer active sessions crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_ACTIVE_LTWT_SESSIONS_CROSSED
+  human: tcp optimizer lightweight sessions crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_ACTIVE_SERVER_END_POINT_SESSIONS_CROSSED
+  human: tcp optimizer server end point sessions crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: TCPOPT_ACTIVE_UE_CROSSED
+  human: tcp optimizer active ue pool crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: VPP_BUFFERS_USAGE_CROSSED
+  human: media engine vpp buffers usage crossed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- name: EID_natInternalIPNotConfigured
+  human: cgnat internal ip not configured
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#system"
+- name: EID_natExternalIPNotConfigured
+  human: cgnat external ip not configured
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#system"
+- name: EID_linkdown
+  human: media engine interface link down
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#system"
+# CLI keywords from the Media Engine Command Reference Guide (config/CLI rows: 16/20 wrong).
+config_objects:
+- media-engine
+- cgnat
+- cgnat-pool-name
+- cgnat-sub-grp-name
+- cgnat-vrf
+- cgnat-syslog
+- cgnat-session-event-record
+- cgnat-pool-block-size
+- cgnat-internal-ip-addr
+- cgnat-external-ip-addr
+- static-rule
+- subscriber-group
+# - router bgp   # REVIEW: generic router CLI, every product with BGP has it
+- show statistics cgnat
+- show statistics media-engine
+# - clear statistics   # REVIEW: generic CLI, every product has it
+doc_topics:
+- cgnat nat44
+- cgnat nat64
+- cgnat address pools paired and arbitrary mode
+- cgnat static rules
+- cgnat dynamic rules and subscriber groups
+- cgnat acl
+- nat filtering modes
+- endpoint independent mapping
+- nat hairpinning
+- nat inbound refresh
+- nat protocol timeouts
+- nat fragment processing
+- per-subscriber limits and rate limiting
+- cgnat threshold monitoring
+- cgnat syslog and session event logging
+- cgnat sip alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat dns alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat ftp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat pptp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat rtsp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- cgnat tftp alg   # REVIEW: prefixed; bare 'sip'/'dns' are IMS words
+- media engine bgp
+- bgp dampening and max-prefix
+- media engine bfd
+- bgp graceful restart
+- media engine vrf
+- tcp optimization mss clamping
+- tcp buffering and snooping
+- media engine high availability opensaf
+- dpdk vpp fast path with sr-iov
+- media engine snmp fault notifications
+- media engine inter-component channel broken
+symptoms:
+# signals: [EID_natPoolsThresholdHighReached, address_map_failure_drops, port_map_failure_drops, port_block_failure_drops]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- text: "cgnat public address pool running out, new subscribers get no public ip or port"
+  scn: me_cgnat_pool_exhausted
+  self: true
+# signals: [EID_natAddressPortMappingThresholdHighReached, port_map_entry_limit_drops, subscriber_session_limit_drops]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- text: "cgnat port mapping threshold reached, per-subscriber port or session limits drop traffic"
+  scn: me_port_mapping_limit
+  self: true
+# signals: [EID_natMaxSessionReached, session_entry_limit_drops, session_no_memory_drops, sessions_memory_usage_pct]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#cgnat"
+- text: "media engine nat session table full, new sessions dropped"
+  scn: me_session_table_full
+  self: true
+# signals: [no_nat_rule_drops, no_pool_drops, no_mapping_drops]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- text: "traffic not translated, no nat rule or no pool for the subscriber group"
+  scn: me_no_rule_or_pool
+  self: true
+# signals: [filtering_policy_drops, hairpinning_drops, inbound_refresh_drops]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- text: "inbound connections to subscribers blocked by filtering mode, hairpinning or inbound refresh"
+  scn: me_inbound_blocked
+  self: true
+# signals: [EID_natv2InstanceFragmentBehavior, timeout_drops, no_memory_drops, chain_limit_drops]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- text: "fragmented packets dropped on the media engine, reassembly timeout or fragment table full"
+  scn: me_fragment_drops
+  self: true
+# signals: [setup_messages, outgoing_call_requests, sip_invite_rate_limit_drops, session_creations]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#ALG"
+- text: "ftp, sip, rtsp or pptp through cgnat fails, alg sessions not created"
+  scn: me_alg_failing
+  self: true
+# signals: [NEIGHBOR_CONNECTION_LOST, bgp_neighbors_connected, bgp_neighbors_configured]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#bgp"
+- text: "media engine bgp neighbor down, routes towards the internet withdrawn"
+  scn: me_bgp_down
+  self: true
+# signals: [bfd_control_packets_received, bfd_sessions_configured, bfd_echo_packets_received]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- text: bfd sessions between media engine and router flapping or down
+  scn: me_bfd_down
+  self: true
+# signals: [TCPOPT_IP4_PKTS_IN_USE_CROSSED, TCPOPT_ACTIVE_SESSIONS_CROSSED, mem_mgr_total_alloc_fail_ip4_pkt_pool, ul_spi_failure, dl_spi_failure]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- text: "tcp optimizer packet pools or sessions exhausted, optimization failures"
+  scn: me_tcp_optimizer_exhausted
+  self: true
+# signals: [VPP_BUFFERS_USAGE_CROSSED]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#tcpopt"
+- text: media engine vpp fast path buffers exhausted
+  scn: me_vpp_buffers
+  self: true
+# signals: [EID_natInternalIPNotConfigured, EID_natExternalIPNotConfigured, EID_linkdown]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#system"
+- text: "cgnat instance missing internal or external ip, interface link down"
+  scn: me_ip_not_configured
+  self: true
+# signals: [EID_HA_MEMBER_UNAVAILABLE, EID_CONN_BROKEN_COMPS, EID_CONN_DB_FAIL]  src: "doc:Mavenir_Media_Engine_Alarms_Events_MIBs_Reference_Guide#ha"
+- text: "media engine ha member unavailable, components lost connection or database failed"
+  scn: me_ha_failure
+  self: true
+# signals: [tcp_null_flags_drops, tcp_xmas_flags_drops, tcp_syn_fin_drops, gre_unknown_version_drops]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- text: "media engine drops scan or malformed tcp, udp, icmp or gre packets"
+  scn: me_security_drops
+  self: true
+# signals: [subscriber_memory_usage_pct, mappings_memory_usage_pct, sessions_memory_usage_pct, fragments_memory_usage_pct]  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- text: "media engine subscriber, mapping, session or fragment mempool nearly full"
+  scn: me_memory_pool_full
+  self: true
+config_params: []
+kpis:
+- name: translations
+  human: dns/ftp/pptp/rtsp/sip/tftp translations
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DNS"
+- name: replies
+  human: dns replies
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DNS"
+- name: oversized
+  human: dns oversized
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DNS"
+- name: session_entries
+  human: dns/ftp/pptp/rtsp/sip/tftp/subscriber/nat44/nat64 session entries
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DNS"
+- name: session_creations
+  human: dns/ftp/pptp/rtsp/sip/tftp/subscriber/nat44/nat64 session creations
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DNS"
+- name: drops
+  human: ftp/pptp/rtsp/sip drops   # also in: ims, mco
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FTP"
+- name: outgoing_call_requests
+  human: pptp outgoing call requests
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#PPTP"
+- name: call_clear_requests
+  human: pptp call clear requests
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#PPTP"
+- name: outgoing_call_replies
+  human: pptp outgoing call replies
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#PPTP"
+- name: call_disconnect_notifications
+  human: pptp call disconnect notifications
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#PPTP"
+- name: setup_messages
+  human: rtsp setup messages
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#RTSP"
+- name: address_map_entries
+  human: pool/nat44/nat64 address map entries
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_map_entries
+  human: pool/esp/gre/tcp/udp/icmp/subscriber/nat44/nat64 port map entries
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_block_entries
+  human: pool/subscriber port block entries
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: addr_map_creations
+  human: pool addr map creations
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_map_creations
+  human: pool/esp/gre/tcp/udp/icmp/subscriber/nat44/nat64 port map creations
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_block_creations
+  human: pool/subscriber port block creations
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: address_map_failure_drops
+  human: pool/nat44/nat64 address map failure drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_map_failure_drops
+  human: pool/esp/gre/tcp/udp/icmp/nat44/nat64 port map failure drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: port_block_failure_drops
+  human: pool port block failure drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: icmp_ports
+  human: pool icmp ports
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: tcp_ports
+  human: pool tcp ports
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: udp_ports
+  human: pool udp ports
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: gre_ports
+  human: pool gre ports
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#POOL"
+- name: translations_outbound
+  human: esp/gre/tcp/udp/icmp/nat44/nat64 translations outbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#ESP"
+- name: translations_inbound
+  human: esp/gre/tcp/udp/icmp translations inbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#ESP"
+- name: subscribers_used
+  human: memory subscribers used
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: subscribers_free
+  human: memory subscribers free
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: subscribers_total
+  human: memory subscribers total
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: mappings_used
+  human: memory mappings used
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: mappings_free
+  human: memory mappings free
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: mappings_total
+  human: memory mappings total
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: sessions_used
+  human: memory sessions used
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: sessions_free
+  human: memory sessions free
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: sessions_total
+  human: memory sessions total
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: fragments_used
+  human: memory fragments used
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: fragments_free
+  human: memory fragments free
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: fragments_total
+  human: memory fragments total
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#MEMORY"
+- name: subscriber_group
+  human: subscriber subscriber group
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SUBSCRIBER"
+- name: generated
+  human: syslog generated   # also in: ims, mco, cms, ims-inventory
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SYSLOG"
+- name: nomem
+  human: syslog nomem
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SYSLOG"
+- name: sent
+  human: syslog sent   # also in: ims, mco, cms, ims-inventory
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SYSLOG"
+- name: dropped
+  human: syslog dropped   # also in: mco, cms, ims-inventory
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SYSLOG"
+- name: pending_fragments
+  human: fragment pending fragments
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: timeout_drops
+  human: fragment timeout drops
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: short_queue_drops
+  human: fragment short queue drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: overlap_drops
+  human: fragment overlap drops
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: zero_size_drops
+  human: fragment zero size drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: duplicate_drops
+  human: fragment duplicate drops
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: no_memory_drops
+  human: fragment no memory drops
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: pending_fragments_limit_drops
+  human: fragment pending fragments limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: chain_limit_drops
+  human: fragment chain limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#FRAGMENT"
+- name: tcp_port_zero_drops
+  human: security/vrf tcp port zero drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: tcp_no_syn_drops
+  human: security/vrf tcp no syn drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: tcp_null_flags_drops
+  human: security/vrf tcp null flags drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: tcp_syn_fin_drops
+  human: security/vrf tcp syn fin drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: tcp_xmas_flags_drops
+  human: security/vrf tcp xmas flags drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: tcp_syn_fragments_drops
+  human: security/vrf tcp syn fragments drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: udp_port_zero_drops
+  human: security/vrf udp port zero drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: icmp_query_id_zero_drops
+  human: security/vrf icmp query id zero drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: icmp_unsupported_proto_drops
+  human: security/vrf icmp unsupported proto drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: icmp_unknown_type_drops
+  human: security/vrf icmp unknown type drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: icmp_error_drops
+  human: security/vrf icmp error drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: gre_unknown_version_drops
+  human: security/vrf gre unknown version drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#SECURITY"
+- name: subscriber_entries
+  human: nat44/nat64 subscriber entries
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: translation_inbound
+  human: nat44/nat64 translation inbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: bytes_outbound
+  human: nat44/nat64 bytes outbound
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: bytes_inbound
+  human: nat44/nat64 bytes inbound
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: fragment_translations_outbound
+  human: nat44/nat64 fragment translations outbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: fragment_translations_inbound
+  human: nat44/nat64 fragment translations inbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: fragment_bytes_outbound
+  human: nat44/nat64 fragment bytes outbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: fragment_bytes_inbound
+  human: nat44/nat64 fragment bytes inbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: address_map_creations
+  human: nat44/nat64 address map creations
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: subscriber_creations
+  human: nat44/nat64 subscriber creations
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: hairpinning_sessions
+  human: nat44/nat64 hairpinning sessions
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: address_map_entry_limit_drops
+  human: nat44/nat64 address map entry limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: port_map_entry_limit_drops
+  human: nat44/nat64 port map entry limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: session_entry_limit_drops
+  human: nat44/nat64 session entry limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: subscriber_active_limit_drops
+  human: nat44/nat64 subscriber active limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: subscriber_session_limit_drops
+  human: nat44/nat64 subscriber session limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: subscriber_session_rate_limit_drops
+  human: nat44/nat64 subscriber session rate limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: udp_rate_limit_drops
+  human: nat44/nat64 udp rate limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: icmp_rate_limit_drops
+  human: nat44/nat64 icmp rate limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: sip_invite_rate_limit_drops
+  human: nat44/nat64 sip invite rate limit drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: subscriber_no_memory_drops
+  human: nat44/nat64 subscriber no memory drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: mapping_no_memory_drops
+  human: nat44/nat64 mapping no memory drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: session_no_memory_drops
+  human: nat44/nat64 session no memory drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: no_pool_drops
+  human: nat44/nat64 no pool drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: no_mapping_drops
+  human: nat44/nat64/vrf no mapping drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: acl_drops
+  human: nat44/nat64 acl drops
+  bare: false
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: filtering_policy_drops
+  human: nat44/nat64 filtering policy drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: inbound_refresh_drops
+  human: nat44/nat64 inbound refresh drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: hairpinning_loop_drops
+  human: nat44/nat64 hairpinning loop drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: hairpinning_drops
+  human: nat44/nat64 hairpinning drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: passthrough_inbound
+  human: nat44/nat64 passthrough inbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: passthrough_outbound
+  human: nat44/nat64 passthrough outbound
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: passthrough_inbound_bytes
+  human: nat44/nat64 passthrough inbound bytes
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: passthrough_outbound_bytes
+  human: nat44/nat64 passthrough outbound bytes
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: no_nat_rule_drops
+  human: nat44/nat64/vrf no nat rule drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: unsupported_l4_proto_drops
+  human: nat44/nat64 unsupported l4 proto drops
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#NAT44"
+- name: bgp_neighbors_configured
+  human: bgp bgp neighbors configured
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BGP"
+- name: bgp_neighbors_connected
+  human: bgp bgp neighbors connected
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BGP"
+- name: bgp_messages_sent
+  human: bgp bgp messages sent
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BGP"
+- name: bgp_messages_received
+  human: bgp bgp messages received
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BGP"
+- name: bfd_sessions_configured
+  human: bfd bfd sessions configured
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- name: bfd_control_packets_sent
+  human: bfd/bgp_neighbor bfd control packets sent
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- name: bfd_control_packets_received
+  human: bfd/bgp_neighbor bfd control packets received
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- name: bfd_echo_packets_sent
+  human: bfd/bgp_neighbor bfd echo packets sent
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- name: bfd_echo_packets_received
+  human: bfd/bgp_neighbor bfd echo packets received
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#BFD"
+- name: pkts_retx_from_buffer
+  human: tcpopt pkts retx from buffer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: tcp_light_weight_flow_created
+  human: tcpopt tcp light weight flow created
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: tcp_flows_created
+  human: tcpopt tcp flows created
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: tcp_flows_alive
+  human: tcpopt tcp flows alive
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: ul_spi_failure
+  human: tcpopt ul spi failure
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: dl_spi_failure
+  human: tcpopt dl spi failure
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: pkts_recvd_by_optimizer
+  human: tcpopt pkts recvd by optimizer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: pkts_sent_by_optimizer
+  human: tcpopt pkts sent by optimizer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: curr_active_flows
+  human: tcpopt curr active flows
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_alloc_call_ip4_pkt_pool
+  human: tcpopt mem mgr total alloc call ip4 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_free_call_ip4_pkt_pool
+  human: tcpopt mem mgr total free call ip4 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_alloc_fail_ip4_pkt_pool
+  human: tcpopt mem mgr total alloc fail ip4 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_max_alloc_cnt_ip4_pkt_pool
+  human: tcpopt mem mgr max alloc cnt ip4 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_alloc_call_ip6_pkt_pool
+  human: tcpopt mem mgr total alloc call ip6 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_free_call_ip6_pkt_pool
+  human: tcpopt mem mgr total free call ip6 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_total_alloc_fail_ip6_pkt_pool
+  human: tcpopt mem mgr total alloc fail ip6 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: mem_mgr_max_alloc_cnt_ip6_pkt_pool
+  human: tcpopt mem mgr max alloc cnt ip6 pkt pool
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: udp_flows_created
+  human: tcpopt udp flows created
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: udp_flows_alive
+  human: tcpopt udp flows alive
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: ul_flowdef_bypassed
+  human: tcpopt ul flowdef bypassed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: dl_flowdef_bypassed
+  human: tcpopt dl flowdef bypassed
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: tcp_seg_free_call
+  human: tcpopt tcp seg free call
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: tcp_seg_ref_gt_1
+  human: tcpopt tcp seg ref gt 1
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: pkts_inserted_in_buffer
+  human: tcpopt pkts inserted in buffer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: pkts_removed_from_buffer
+  human: tcpopt pkts removed from buffer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: pkts_rejected_from_buffer
+  human: tcpopt pkts rejected from buffer
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#TCPOPT"
+- name: nat_44_inbound_pps
+  human: throughput nat 44 inbound pps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_44_inbound_bps
+  human: throughput nat 44 inbound bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_44_outbound_pps
+  human: throughput nat 44 outbound pps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_44_outbound_bps
+  human: throughput nat 44 outbound bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_64_inbound_pps
+  human: throughput nat 64 inbound pps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_64_inbound_bps
+  human: throughput nat 64 inbound bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_64_outbound_pps
+  human: throughput nat 64 outbound pps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_64_outbound_bps
+  human: throughput nat 64 outbound bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: nat_session_creation_rate
+  human: throughput nat session creation rate
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#THROUGHPUT"
+- name: open_messages_sent
+  human: bgp_neighbor open messages sent
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: open_messages_received
+  human: bgp_neighbor open messages received
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: update_messages_sent
+  human: bgp_neighbor update messages sent
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: update_messages_received
+  human: bgp_neighbor update messages received
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: notification_messages_sent
+  human: bgp_neighbor notification messages sent
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: notification_messages_received
+  human: bgp_neighbor notification messages received
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: keepalive_messages_sent
+  human: bgp_neighbor keepalive messages sent
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: keepalive_messages_received
+  human: bgp_neighbor keepalive messages received
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: total_messages_sent
+  human: bgp_neighbor total messages sent
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: total_messages_received
+  human: bgp_neighbor total messages received
+  bare: false   # REVIEW: generic name; all 210 test rows say 'Media Engine', so bare:true gains nothing and can steal other domains
+  src: "doc:Mavenir_Media_Engine_Command_Reference_Guide#show-statistics"
+- name: avg_dl_throughput_bps
+  human: derived avg dl throughput bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- name: avg_ul_throughput_bps
+  human: derived avg ul throughput bps
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- name: subscriber_memory_usage_pct
+  human: derived subscriber memory usage pct
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- name: mappings_memory_usage_pct
+  human: derived mappings memory usage pct
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- name: sessions_memory_usage_pct
+  human: derived sessions memory usage pct
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+- name: fragments_memory_usage_pct
+  human: derived fragments memory usage pct
+  bare: true
+  src: "doc:Mavenir_Media_Engine_Counters_and_KPIs_Guide#DERIVED"
+bare_interfaces: []
+# note: config_params: "Method of Procedure gives commands, not a parameter table"
+# note: aliases: "ME is the guides' short form but is too short to match safely; \"media\" alone is an IMS (MRF) word"
+na: {}
+

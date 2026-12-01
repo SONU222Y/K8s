@@ -1,0 +1,444 @@
+product: paco_common
+agent: paco_worker
+domain: PACO
+aliases:
+- 5g core platform
+display: 5G core platform
+components: []
+interfaces: []
+kpi_topics: []
+na:
+  general.keyword: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  general.status: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  health.pods: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  interface.link: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  alarm.explain: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  kpi.show: 'shared counter vocabulary: no NF name, so only counter-name intents apply'
+  symptom.report: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  symptom.scenario: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+  symptom.short: 'shared counter vocabulary: no NF name, so only counter-name intents
+    apply'
+kpis:
+- name: VCM_NPS_DTF_TRACE_FAIL_TOTAL
+  human: vcm nps dtf trace fail total
+  bare: true
+  src: db:xa_counters
+- name: SLT_SUCCESS_COUNT
+  human: slt success count
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_GET_NF_PROFILE_FAIL_TOTAL
+  human: vcm nps get nf profile fail total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_CKPT_REPLICATE_CHECKPOINT_FAIL_TOTAL
+  human: vcm nps ckpt replicate checkpoint fail total
+  bare: true
+  src: db:xa_counters
+- name: VCM_STICKINESS_DELETE_SERVICE_ADDRESS_TOTAL
+  human: vcm stickiness delete service address total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_CKPT_REPLICATE_CHECKPOINT_OK_TOTAL
+  human: vcm nps ckpt replicate checkpoint ok total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DELETE_NF_PROFILE_OK_TOTAL
+  human: vcm nps delete nf profile ok total
+  bare: true
+  src: db:xa_counters
+- name: SLT_DEL_SESSION_RECV_COUNT
+  human: slt del session recv count
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_ICM_SEND_TO_INSTANCE_OK_TOTAL
+  human: vcm nps icm send to instance ok total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_CKPT_DELETE_CHECKPOINT_TOTAL
+  human: vcm nps ckpt delete checkpoint total
+  bare: true
+  src: db:xa_counters
+- name: VCM_K8S_WATCH_HTTP2_CLIENT_REQ_SENT_TOTAL
+  human: vcm k8s watch http2 client req sent total
+  bare: true
+  src: db:xa_counters
+- name: VCM_UDSF_API_TABLE_SEARCH_TOTAL
+  human: vcm udsf api table search total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_VIP_INSTALL_IPV6ADDR_TOTAL
+  human: vcm nps vip install ipv6addr total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DAO_RETRIEVE_JSON_TOTAL
+  human: vcm nps dao retrieve json total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_ICM_SEND_TO_INSTANCE_FAIL_TOTAL
+  human: vcm nps icm send to instance fail total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DAO_UPDATE_N_OK_TOTAL
+  human: vcm nps dao update n ok total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DAO_STORE_JSON2_TOTAL
+  human: vcm nps dao store json2 total
+  bare: true
+  src: db:xa_counters
+- name: VCM_K8S_WATCH_READ_TIMEOUTS_TOTAL
+  human: vcm k8s watch read timeouts total
+  bare: true
+  src: db:xa_counters
+- name: VCM_UDSF_API_TABLE_GET_TOTAL
+  human: vcm udsf api table get total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_GET_NF_PROFILE_OK_TOTAL
+  human: vcm nps get nf profile ok total
+  bare: true
+  src: db:xa_counters
+- name: VCM_K8S_WATCH_HTTP2_CLIENT_REQ_FAILED_TOTAL
+  human: vcm k8s watch http2 client req failed total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_EVT_PUBLISH_FAIL_TOTAL
+  human: vcm nps evt publish fail total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DAO_UPDATE_TOTAL
+  human: vcm nps dao update total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_NTF_CLEAR_ALARM_TOTAL
+  human: vcm nps ntf clear alarm total
+  bare: true
+  src: db:xa_counters
+- name: VCM_PROBE_RESPONDER_RESP_CONN_CLOSED_TOTAL
+  human: vcm probe responder resp conn closed total
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_STAT_IPM_IN_IP_RELEASE_RSP
+  human: vcm nps stat ipm in ip release rsp
+  bare: true
+  src: db:xa_counters
+- name: VCM_NPS_DAO_CREATE_NEW_VIEW_FAIL_TOTAL
+  human: vcm nps dao create new view fail total
+  bare: true
+  src: db:xa_counters
+- name: SLT_ADD_REQ_TOTAL
+  human: slt add req total
+  bare: true
+  src: db:xa_counters
+- name: CONFIG_UPDATE_REQ_TOTAL
+  human: config update req total
+  bare: false
+  src: db:xa_counters
+- name: TRL_SUCCESS_COUNT
+  human: trl success count
+  bare: true
+  src: db:xa_counters
+- name: TRL_FAILURE_COUNT
+  human: trl failure count
+  bare: true
+  src: db:xa_counters
+- name: CONFIG_GET_REQ_TOTAL
+  human: config get req total
+  bare: false
+  src: db:xa_counters
+- name: SLT_DEL_REQ_TOTAL
+  human: slt del req total
+  bare: true
+  src: db:xa_counters
+- name: SLT_FAILURE_COUNT
+  human: slt failure count
+  bare: true
+  src: db:xa_counters
+- name: CONFIG_LOAD_REQ_TOTAL
+  human: config load req total
+  bare: false
+  src: db:xa_counters
+- name: OPERATION_REGISTER_REQ_TOTAL
+  human: operation register req total
+  bare: false
+  src: db:xa_counters
+- name: SLT_GET_REQ_TOTAL
+  human: slt get req total
+  bare: true
+  src: db:xa_counters
+- name: CONFIG_VERSION_REQ_TOTAL
+  human: config version req total
+  bare: false
+  src: db:xa_counters
+- name: NF_AUTH_VERIFY_TOTAL
+  human: nf auth verify total
+  bare: true
+  src: db:xa_counters
+- name: OPERATION_REGISTER_RSP_TOTAL
+  human: operation register rsp total
+  bare: false
+  src: db:xa_counters
+- name: SLT_ADD_SESSION_RECV_COUNT
+  human: slt add session recv count
+  bare: true
+  src: db:xa_counters
+- name: MDPLB_SESSION_PACKETS_DROP_DELTA
+  human: mdplb session packets drop delta
+  bare: true
+  src: pdf
+- name: HTTP2_SERVER_RST_STREAM_ERROR_TOTAL
+  human: http2 server rst stream error total
+  bare: true
+  src: pdf
+- name: CCLB_METRICS_SCRAPE_TOTAL
+  human: cclb metrics scrape total
+  bare: true
+  src: pdf
+- name: CCLB_MDPLB_STATS_READ_SUCCESS_TOTAL
+  human: cclb mdplb stats read success total
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_PACKETS_RX_DL_DELTA
+  human: mdplb session packets rx dl delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_ALG_REWRITE_FAIL
+  human: mdplb session alg rewrite fail
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_SCTP_HEARTBEAT_RX_DL_DELTA
+  human: mdplb session sctp heartbeat rx dl delta
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_TXMSGS_BYTES_TOTAL
+  human: kafka producer txmsgs bytes total
+  bare: false
+  src: pdf
+- name: HTTP2_CLIENT_REQ_ERR_STATE_TOTAL
+  human: http2 client req err state total
+  bare: true
+  src: pdf
+- name: HTTP2_SERVER_REQ_RECV_TOTAL
+  human: http2 server req recv total
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_SCTP_SHUTDOWN_ACK_RX_DELTA
+  human: mdplb session sctp shutdown ack rx delta
+  bare: true
+  src: pdf
+- name: CCLB_HA_ACTIVE_ERROR_NOTIFY_TOTAL
+  human: cclb ha active error notify total
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_UL_PATH_HIT_DELTA
+  human: mdplb session ul path hit delta
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_RX_BYTES_TOTAL
+  human: kafka producer rx bytes total
+  bare: false
+  src: pdf
+- name: HTTP2_CLIENT_REQ_FAILED_TOTAL
+  human: http2 client req failed total
+  bare: true
+  src: pdf
+- name: HTTP2_SERVER_RESP_COMPRESSED_TOTAL
+  human: http2 server resp compressed total
+  bare: true
+  src: pdf
+- name: MDPLB_PATH_PACKETS_TX_DL_CLONE_DELTA
+  human: mdplb path packets tx dl clone delta
+  bare: true
+  src: pdf
+- name: MDPLB_PATH_PACKETS_RX_UL_DELTA
+  human: mdplb path packets rx ul delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_SCTP_SHUTDOWN_RX_DELTA
+  human: mdplb session sctp shutdown rx delta
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_RX_TOTAL
+  human: kafka producer rx total
+  bare: false
+  src: pdf
+- name: MDPLB_SESSION_PACKETS_RX_UL_DELTA
+  human: mdplb session packets rx ul delta
+  bare: true
+  src: pdf
+- name: HTTP2_CLIENT_RST_STREAM_ERROR_TOTAL
+  human: http2 client rst stream error total
+  bare: true
+  src: pdf
+- name: KAFKA_INT_COUNTER
+  human: kafka int counter
+  bare: false
+  src: pdf
+- name: CCLB_HA_ACTIVE_UNKNOWN_NOTIFY_TOTAL
+  human: cclb ha active unknown notify total
+  bare: true
+  src: pdf
+- name: HTTP2_CLIENT_REQ_SENT_TOTAL
+  human: http2 client req sent total
+  bare: true
+  src: pdf
+- name: MDPLB_PATH_HEARTBEAT_RX_DELTA
+  human: mdplb path heartbeat rx delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_NAT_S2C_PACKETS_DELTA
+  human: mdplb session nat s2c packets delta
+  bare: true
+  src: pdf
+- name: HTTP2_SERVER_REQ_RECV_MALFORMED_TO
+  human: http2 server req recv malformed to
+  bare: true
+  src: pdf
+- name: CCLB_HA_ACTIVE_DELETE_SESSION_NOTIFY_TOTAL
+  human: cclb ha active delete session notify total
+  bare: true
+  src: pdf
+- name: HTTP2_CLIENT_REQ_ERR_SESSION_TOTAL
+  human: http2 client req err session total
+  bare: true
+  src: pdf
+- name: CCLB_HA_ACTIVE_SESSION_BACKUP_SENT_TOTAL
+  human: cclb ha active session backup sent total
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_TXMSGS_TOTAL
+  human: kafka producer txmsgs total
+  bare: false
+  src: pdf
+- name: MDPLB_SESSION_PACKETS_TX_DL_CLONE_DELTA
+  human: mdplb session packets tx dl clone delta
+  bare: true
+  src: pdf
+- name: CCLB_SP_MGMT_WATCH_EVENTS_TOTAL
+  human: cclb sp mgmt watch events total
+  bare: true
+  src: pdf
+- name: MDPLB_PATH_CONTROL_RX_DELTA
+  human: mdplb path control rx delta
+  bare: true
+  src: pdf
+- name: HTTP2_CLIENT_TRANSACTIONS_CLOSED_TOTAL
+  human: http2 client transactions closed total
+  bare: true
+  src: pdf
+- name: CCLB_HA_ACTIVE_FULL_SYNC_SESSION_SENT_TOTAL
+  human: cclb ha active full sync session sent total
+  bare: true
+  src: pdf
+- name: CCLB_HA_ACTIVE_IMPORT_SESSION_NOTIFY_TOTAL
+  human: cclb ha active import session notify total
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_SCTP_HEARTBEAT_ACK_RX_UL_DELTA
+  human: mdplb session sctp heartbeat ack rx ul delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_SCTP_HEARTBEAT_RX_UL_DELTA
+  human: mdplb session sctp heartbeat rx ul delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_PACKETS_TX_UL_DELTA
+  human: mdplb session packets tx ul delta
+  bare: true
+  src: pdf
+- name: HTTP2_CLIENT_REQ_TIMEOUT_TOTAL
+  human: http2 client req timeout total
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_RXMSGS_TOTAL
+  human: kafka producer rxmsgs total
+  bare: false
+  src: pdf
+- name: KAFKA_PRODUCER_TX_BYTES_TOTAL
+  human: kafka producer tx bytes total
+  bare: false
+  src: pdf
+- name: HTTP2_CLIENT_RESP_RECV_TOTAL
+  human: http2 client resp recv total
+  bare: true
+  src: pdf
+- name: CCLB_MDPLB_STATS_READ_FAILURE_TOTAL
+  human: cclb mdplb stats read failure total
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_TXMSGS_TOPIC_TOTAL
+  human: kafka producer txmsgs topic total
+  bare: false
+  src: pdf
+- name: MDPLB_PATH_PACKETS_TX_DL_DELTA
+  human: mdplb path packets tx dl delta
+  bare: true
+  src: pdf
+- name: CCLB_SP_MGMT_WATCH_UNHEALTHY_TOTAL
+  human: cclb sp mgmt watch unhealthy total
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_PACKETS_TX_DL_DELTA
+  human: mdplb session packets tx dl delta
+  bare: true
+  src: pdf
+- name: MDPLB_PATH_HEARTBEAT_ACK_PASS_RX_DELTA
+  human: mdplb path heartbeat ack pass rx delta
+  bare: true
+  src: pdf
+- name: MDPLB_SESSION_NAT_C2S_PACKETS_DELTA
+  human: mdplb session nat c2s packets delta
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_RXBYTES_TOPIC_TOTAL
+  human: kafka producer rxbytes topic total
+  bare: false
+  src: pdf
+- name: CCLB_HA_ACTIVE_ACK_NOTIFY_TOTAL
+  human: cclb ha active ack notify total
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_TX_TOTAL
+  human: kafka producer tx total
+  bare: false
+  src: pdf
+- name: KAFKA_PRODUCER_RXMSGS_TOPIC_TOTAL
+  human: kafka producer rxmsgs topic total
+  bare: false
+  src: pdf
+- name: CCLB_HA_ACTIVE_FULL_SYNC_RESET_SENT_TOTAL
+  human: cclb ha active full sync reset sent total
+  bare: true
+  src: pdf
+- name: HTTP2_SERVER_RESP_SENT_TOTAL
+  human: http2 server resp sent total
+  bare: true
+  src: pdf
+- name: KAFKA_PRODUCER_RXMSGS_BYTES_TOTAL
+  human: kafka producer rxmsgs bytes total
+  bare: false
+  src: pdf
+- name: KAFKA_PRODUCER_TXBYTES_TOPIC_TOTAL
+  human: kafka producer txbytes topic total
+  bare: false
+  src: pdf
+- name: MDPLB_PATH_HEARTBEAT_ACK_RX_DELTA
+  human: mdplb path heartbeat ack rx delta
+  bare: true
+  src: pdf
+- name: NF_AUTH_REQ_ACCESS_TOKEN_TOTAL
+  human: nf auth req access token total
+  bare: true
+  src: pdf
+- name: KAFKA_DOUBLE_COUNTER
+  human: kafka double counter
+  bare: false
+  src: pdf

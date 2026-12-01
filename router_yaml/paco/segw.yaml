@@ -1,0 +1,888 @@
+product: segw
+agent: paco_worker
+domain: PACO
+# PACO run (Paco_out_3): 176 SeGW rows, 138 wrong (78.4%) -> ims 122, cms 7, ran 3, platform 2, mde 2, mco 2.
+# "SeGW" is in all 176 rows and in 0 IMS/MCO/MDE queries, yet 78% went to ims: the router has no SeGW anchor.
+# IKEv2 rows 39/41 wrong (ims 37), IPsec/ESP 34/40 (ims 32), real-time SNMP 9/10, equipment identity 6/6 (all -> ims).
+# Config/CLI questions 13/14 wrong (ims 6, cms 6).
+# Counters written with the group prefix (SeGW_...) were 0/13 wrong; bare IKEV2_* names were 13/13 wrong.
+# So the fix is: SeGW alias as a hard anchor + every counter name without the group prefix.
+aliases:
+- segw
+- security gateway
+- mavenir security gateway
+- se-gw
+- segw ipsec gateway   # + how engineers describe it
+display: SeGW
+components:
+- secp   # control plane (IKE), 4/4 rows wrong -> ims
+- sedp   # data plane (ESP), 5/5 rows wrong -> ims
+- vlb-fe   # front-end load balancer, shared with ePDG (same worker)
+- seCtlr
+- ikeMgr
+interfaces:
+- SWu
+- SWm
+- MS13
+- OpenFlow
+- CMPv2
+- OCSP
+- S1-AP   # tunnelled for small cells; S1 is a RAN anchor, never bare
+- S1-U   # tunnelled for small cells; never bare
+- IKEv2
+- IPsec
+kpi_topics:
+- segw ikev2 tunnel setup
+- segw ike sa setup success rate
+- segw ikev2 failure reasons
+- segw child sa setup
+- segw ipsec esp tunnels
+- segw ipsec esp errors and replay
+- segw ike fragmentation
+- segw ike message rate thresholds
+- segw data path discards
+- segw icmp statistics
+- segw uplink and downlink throughput
+- segw signaling transactions
+- segw ikev2 latency
+- segw diameter latency
+- segw equipment identity check over ms13
+- segw diameter eap-aka authentication towards aaa
+- segw real-time snmp kpis
+- segw ip pool usage
+- segw half open and mature ike sa
+alarms:
+- name: EID_MAX_SA_CAPACITY_REACHED
+  human: segw max ike sa capacity reached
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_HIGH_IKE_SA_INIT_WITHOUT_COOKIE_RATE
+  human: high ike sa init without cookie rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_HIGH_IKE_SA_INIT_WITH_COOKIE_RATE
+  human: high ike sa init with cookie rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_HIGH_IKE_AUTH_RATE
+  human: high ike auth rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_HIGH_IKE_INFORMATIONAL_RATE
+  human: high ike informational rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_HIGH_CREATE_CHILD_SA_RATE
+  human: high create child sa rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_DROP_IKE_SA_INIT_WITHOUT_COOKIE_RATE
+  human: ike sa init without cookie dropped above rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_DROP_IKE_SA_INIT_WITH_COOKIE_RATE
+  human: ike sa init with cookie dropped above rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_DROP_IKE_AUTH_RATE
+  human: ike auth dropped above rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_DROP_IKE_INFORMATIONAL_RATE
+  human: ike informational dropped above rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_DROP_CREATE_CHILD_SA_RATE
+  human: create child sa dropped above rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_UAG_CERTIFICATE_EXPIRING
+  human: segw certificate expiring
+  bare: false   # REVIEW: EID_UAG_* comes from the shared UAG platform (uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- name: EID_MAX_IPSEC_CAPACITY_REACHED
+  human: segw max ipsec capacity reached   # also in: ims-inventory
+  bare: false
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ipsec-capacity"
+- name: EID_MMCR_UNREACHABLE
+  human: mmcr equipment check server unreachable
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#authentication-interface"
+- name: EID_IPV4_POOL_THRESHOLD_REACHED
+  human: segw ipv4 pool threshold reached
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#iras-ip-pool"
+- name: EID_IPV6_POOL_THRESHOLD_REACHED
+  human: segw ipv6 pool threshold reached
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#iras-ip-pool"
+- name: EID_IPV4_POOL_MAX_CAPACITY_EXHAUSTED
+  human: segw ipv4 pool exhausted
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#iras-ip-pool"
+- name: EID_IPV6_POOL_MAX_CAPACITY_EXHAUSTED
+  human: segw ipv6 pool exhausted
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#iras-ip-pool"
+- name: EID_QOS_SCHEDULER_QUEUE_CONGESTION
+  human: segw qos scheduler queue congestion
+  bare: false   # REVIEW: generic platform alarm name [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#qos-framework"
+- name: EID_ACCESS_TO_DB_LOST
+  human: segw access to database lost
+  bare: false   # REVIEW: generic platform alarm name [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#db-interface"
+- name: EID_ACCESS_TO_DB_RESTORED
+  human: segw access to database restored
+  bare: false   # REVIEW: generic platform alarm name [VERIFY against IMS alarm list]
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#db-interface"
+- name: EID_SECP_SERVER_UNAVAILABLE
+  human: secp server unavailable over openflow
+  bare: true
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#openflow-interface"
+# camelCase managed objects from the SeGW CLI Guide 3.0 (config/CLI rows: 13/14 wrong).
+# ikeEpdgSwu is in the same guide but left to epdg.yaml.
+config_objects:
+- ikeVpn
+- ikeVpnIdentity
+- ikeMgr
+- seCtlr
+- ikeAdmissionCtrl
+- ikeProposals
+- ikeEncryptAlgo
+- ikeIntegrityAlgo
+- ikePrfAlgo
+- ikeDhGroupAlgo
+- ikeEsnAlgo
+- ikeCert
+- ikeCertMgr
+- ikeCa
+- ikeCrl
+- ikeCookie
+- ikeMsgThreshHolds
+- ikeTimers
+- ikeSvti
+- ikeIpsecRule
+- ikeDbConfig
+- henbVip
+- nasIpPool
+- nasAaaServerGroup
+- radiusMgr
+- dhcpMgr
+- dhcpTimers
+- dnsServer
+- diamMgr
+- dpConfig
+- dpMgr
+- dpPhysicalPort
+- dpVlanConfig
+- dpPrograms
+- dpAclPolicy
+- dpAclBlacklist
+- dbMonMgr
+doc_topics:
+- segw ipsec esp tunnel and transport mode
+- segw ikev2 protocol
+- udp encapsulation nat traversal
+- perfect forward secrecy
+- segw ike and ipsec algorithms
+- segw diffie-hellman groups
+- segw ike authentication with psk and certificates
+- cmpv2 certificate enrolment
+- ocsp certificate status
+- segw eap-aka authentication
+- segw eap-tls authentication
+- eap ms-chap authentication
+- segw fast re-authentication
+- segw ike fragmentation
+- sticky ip
+- segw dscp marking
+- segw qos and dpdk qos
+- segw control and user plane separation
+- vlb-fe load balancing
+- dhcp client ip address allocation
+- crdl centralized database
+- segw ike message rate protection
+- segw ip pool management and thresholds
+- segw alarm and event framework
+- segw certificate expiry
+- segw fast-path statistics
+symptoms:
+# signals: [TOTAL_IKEV2_IKE_SA_SETUP_ATTEMPTS, NUM_IKEV2_IKE_SA_SETUP_SUCCESS, IKEV2_FAILED_REASON_NO_PROPOSAL_CHOSEN, IKEV2_FAILED_REASON_AUTHENTICATION_FAILED]  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- text: "small cells cannot build ike tunnels to the segw, ike sa setup success rate drops"
+  scn: segw_ike_setup_failing
+  self: true
+# signals: [NUM_IKESA_SETUP_FAILED_NO_EAP_AUTH, NUM_IKESA_SETUP_FAILED_WAITING_FOR_AUTH, TOTAL_DIAMETER_AUTH_REQ_ATTEMPTS, NUM_DIAMETER_AUTH_REQ_SUCCESS, DIAM_AVG_LATENCY]  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- text: "segw ike auth or eap-aka fails, aaa over swm slow or not answering"
+  scn: segw_eap_auth_failing
+  self: true
+# signals: [EID_UAG_CERTIFICATE_EXPIRING, NUM_IKESA_SETUP_FAILED_PKI_INVALID]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- text: "segw certificate expiring or pki invalid, certificate based ike authentication fails"
+  scn: segw_certificate_problem
+  self: true
+# signals: [EID_HIGH_IKE_SA_INIT_WITHOUT_COOKIE_RATE, EID_DROP_IKE_SA_INIT_WITHOUT_COOKIE_RATE, EID_HIGH_IKE_AUTH_RATE, EID_DROP_IKE_AUTH_RATE, IKEV2_RESP_SA_INIT_WITH_COOKIE_REQ_RECVD]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ike-sa"
+- text: "ike message storm, segw drops sa init or ike auth above the rate threshold"
+  scn: segw_ike_message_storm
+  self: true
+# signals: [EID_MAX_SA_CAPACITY_REACHED, EID_MAX_IPSEC_CAPACITY_REACHED, TOTAL_MATURE_IKE_SA, DP_IPSEC_ACTIVE_TUNNEL]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#ipsec-capacity"
+- text: segw reached max ike sa or ipsec tunnel capacity
+  scn: segw_capacity_reached
+  self: true
+# signals: [DP_IPSEC_ERR_REPLAY, DP_IPSEC_DECRYPT_FAILURE, DP_IPSEC_ERR_INVALID_SA, DP_IPSEC_AUTH_FAILURE]  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- text: "ipsec esp packets dropped on the segw, replay, decrypt or invalid sa errors"
+  scn: segw_ipsec_errors
+  self: true
+# signals: [EID_IPV4_POOL_THRESHOLD_REACHED, EID_IPV4_POOL_MAX_CAPACITY_EXHAUSTED, EID_IPV6_POOL_MAX_CAPACITY_EXHAUSTED, IKEV2_FAILED_REASON_INTERNAL_ADDRESS_FAILURE]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#iras-ip-pool"
+- text: "segw inner ip pool exhausted, small cell gets no tunnel address"
+  scn: segw_ip_pool_exhausted
+  self: true
+# signals: [EID_MMCR_UNREACHABLE, TOTAL_ECR_REQ_SENT, NUM_ECR_REQ_TIMEDOUT, NUM_ECA_RESP_RCVD_WITH_RC_5003]  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- text: "segw equipment identity check over ms13 times out or is rejected, mmcr unreachable"
+  scn: segw_equipment_check_failing
+  self: true
+# signals: [SeGW_DP_TOTAL_PACKET_DISCARDED, SeGW_DP_DISCARD_REASON_BLACKLISTED_SOURCE, SeGW_DP_DISCARD_REASON_INVALID_IP_CHECKSUM]  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- text: "segw fast path discards packets, bad headers or blacklisted source"
+  scn: segw_dataplane_discards
+  self: true
+# signals: [EID_SECP_SERVER_UNAVAILABLE]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#openflow-interface"
+- text: "segw control plane secp unreachable over openflow, forwarding plane gets no instructions"
+  scn: segw_secp_unavailable
+  self: true
+# signals: [EID_ACCESS_TO_DB_LOST, EID_ACCESS_TO_DB_RESTORED]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#db-interface"
+- text: segw loses access to the crdl database
+  scn: segw_db_lost
+  self: true
+# signals: [EID_QOS_SCHEDULER_QUEUE_CONGESTION]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#qos-framework"
+- text: "segw qos scheduler queue congested, forwarding delayed"
+  scn: segw_qos_congestion
+  self: true
+# signals: [kpiCurrentSysPerfCPUUsage, kpiCurrentSysPerfMemUsage, uag_overloadStatus]  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+- text: "segw cpu or memory high on the real-time snmp kpis, component overloaded"
+  scn: segw_overloaded
+  self: true
+config_params: []
+kpis:
+- name: TOTAL_DIAMETER_AUTH_REQ_ATTEMPTS
+  human: total diameter authentication request attempts
+  bare: false   # REVIEW: DIAM_ is an IMS counter family (0% wrong in the IMS run); don't pull it to PACO
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_DIAMETER_AUTH_REQ_SUCCESS
+  human: number of diameter authentication request success
+  bare: false   # REVIEW: DIAM_ is an IMS counter family (0% wrong in the IMS run); don't pull it to PACO
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_MMC_AUTH_REQ_ATTEMPTS
+  human: total mmc authentication request attempts
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_MMC_AUTH_REQ_SUCCESS
+  human: number of mmc authentication request success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_INITIAL_SA_INIT_REQ_RECVD
+  human: ikev2 response initial sa init request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_INITIAL_SA_INIT_RESP_SENT
+  human: ikev2 response initial sa init response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_SA_INIT_WITH_COOKIE_REQ_RECVD
+  human: ikev2 response sa init with cookie request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_SA_INIT_WITH_COOKIE_RESP_SENT
+  human: ikev2 response sa init with cookie response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_IKE_SA_SETUP_ATTEMPTS
+  human: total ikev2 ike sa setup attempts
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_IKE_SA_SETUP_SUCCESS
+  human: number of ikev2 ike sa setup success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_IKE_AUTH_REQ_RECVD
+  human: ikev2 response ike authentication request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_IKE_AUTH_RESP_SENT
+  human: ikev2 response ike authentication response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_CREATE_CHILD_SA_REQ_RECVD
+  human: ikev2 response create child sa request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_CREATE_CHILD_SA_RESP_SENT
+  human: ikev2 response create child sa response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_CREATE_CHILD_SA_REQ_SENT
+  human: ikev2 response create child sa request sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_RESP_CREATE_CHILD_SA_RESP_RECVD
+  human: ikev2 response create child sa response received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_REQ_RECVD
+  human: ikev2 information exchange request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_RESP_SENT
+  human: ikev2 information exchange response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_REQ_SENT
+  human: ikev2 information exchange request sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_RESP_RECVD
+  human: ikev2 information exchange response received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_UNSUPPORT_CRITICAL_PAYLOAD
+  human: ikev2 failed reason unsupport critical payload
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_IKE_SPI
+  human: ikev2 failed reason invalid ike security parameter index
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_MAJOR_VERSION
+  human: ikev2 failed reason invalid major version
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_SYNTAX
+  human: ikev2 failed reason invalid syntax
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_MESSAGE_ID
+  human: ikev2 failed reason invalid message id
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_SPI
+  human: ikev2 failed reason invalid security parameter index
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_NO_PROPOSAL_CHOSEN
+  human: ikev2 failed reason no proposal chosen
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_ATTACH_INVALID_KE_PAYLOAD
+  human: ikev2 failed reason attach invalid ke payload
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_REKEY_INVALID_KE_PAYLOAD
+  human: ikev2 failed reason rekey invalid ke payload
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_AUTHENTICATION_FAILED
+  human: ikev2 failed reason authentication failed
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_SINGLE_PAIR_REQUIRED
+  human: ikev2 failed reason single pair required
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_NO_ADDITIONAL_SAS
+  human: ikev2 failed reason no additional sas
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INTERNAL_ADDRESS_FAILURE
+  human: ikev2 failed reason internal address failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_FAILED_CP_REQUIRED
+  human: ikev2 failed reason failed cp required
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_TS_UNACCEPTABLE
+  human: ikev2 failed reason ts unacceptable
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_INVALID_SELECTORS
+  human: ikev2 failed reason invalid selectors
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_TEMPORARY_FAILURE
+  human: ikev2 failed reason temporary failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_FAILED_REASON_CHILD_SA_NOT_FOUND
+  human: ikev2 failed reason child sa not found
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_REGDPD_REQ_SENT
+  human: ikev2 information exchange regdpd request sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_REGDPD_RESP_RECVD
+  human: ikev2 information exchange regdpd response received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_MOBIKE_REQ_RECVD
+  human: ikev2 information exchange mobike request received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: IKEV2_INFO_EXCHANGE_MOBIKE_RESP_SENT
+  human: ikev2 information exchange mobike response sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_CHILD_SA_SETUP_ATTEMPTS
+  human: total ikev2 child sa setup attempts
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_CHILD_SA_SETUP_SUCCESS
+  human: number of ikev2 child sa setup success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_IPSEC_TUNNEL_SETUP_ATTEMPTS
+  human: total ikev2 ipsec tunnel setup attempts
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_IPSEC_TUNNEL_SETUP_SUCCESS
+  human: number of ikev2 ipsec tunnel setup success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_MSGS_WITH_FRAG_SUPPORT_RCVD
+  human: total ikev2 messages with fragment support received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_MSGS_WITH_FRAG_SUPPORT_SENT
+  human: number of ikev2 messages with fragment support sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_FRAGS_RCVD
+  human: total ikev2 fragments received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_FRAGS_SUCCESS
+  human: number of ikev2 fragments success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_FRAGMENTED_MSGS_RCVD
+  human: total ikev2 fragmented messages received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKEV2_FRAGMENTED_MSGS_SUCCESS
+  human: number of ikev2 fragmented messages success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_FRAGMENTED_MSGS_SENT
+  human: total ikev2 fragmented messages sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_IKEV2_FRAGS_SENT
+  human: total ikev2 fragments sent
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_WAITING_FOR_AUTH
+  human: number of ike sa setup failed waiting for authentication
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_PKI_INVALID
+  human: number of ike sa setup failed pki invalid
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_SYS_OVERLOAD
+  human: number of ike sa setup failed system overload
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_BUILD_CFG_REPLY
+  human: number of ike sa setup failed build configuration reply
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_NO_EAP_AUTH
+  human: number of ike sa setup failed no eap authentication
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: NUM_IKESA_SETUP_FAILED_INVALID_USERID
+  human: number of ike sa setup failed invalid userid
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2"
+- name: TOTAL_MATURE_IKE_SA
+  human: total mature ike sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: TOTAL_HALF_OPEN_IKE_SA
+  human: total half open ike sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: TOTAL_AUTH_PHASE_IKE_SA
+  human: total authentication phase ike sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: TOTAL_ESP_TUNNELS
+  human: total esp tunnels
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: ACTIVE_IKE_REKEYING
+  human: active ike rekeying
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: ACTIVE_IPSEC_REKEYING
+  human: active ipsec rekeying
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV4_IKE_SA_SUCCESS
+  human: number of ipv4 ike sa success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV4_IKE_SA_FAIL
+  human: number of ipv4 ike sa failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV4_IKE_AUTH_FAIL
+  human: number of ipv4 ike authentication failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_ACTIVE_IPV4_IKE_SA
+  human: number of active ipv4 ike sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV6_IKE_SA_SUCCESS
+  human: number of ipv6 ike sa success
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV6_IKE_SA_FAIL
+  human: number of ipv6 ike sa failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_IPV6_IKE_AUTH_FAIL
+  human: number of ipv6 ike authentication failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_ACTIVE_IPV6_IKE_SA
+  human: number of active ipv6 ike sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_ACTIVE_IPV4_IPSEC_SA
+  human: number of active ipv4 ipsec sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: NUM_ACTIVE_IPV6_IPSEC_SA
+  human: number of active ipv6 ipsec sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IKEV2_SNAPSHOT"
+- name: SeGW_DP_TOTAL_PACKETS_TX
+  human: segw data path total packets transmitted
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_TOTAL_PACKETS_RX
+  human: segw data path total packets received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_TOTAL_PACKET_DISCARDED
+  human: segw data path total packet discarded
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_L2_TYPE_ERROR
+  human: segw data path discard reason l2 type error
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_UNSUPPORTED_ARP_OPR
+  human: segw data path discard reason unsupported arp opr
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_PACKET_LEN
+  human: segw data path discard reason invalid packet length
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_IP_HEADER_LEN
+  human: segw data path discard reason invalid ip header length
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_IP_VERSION
+  human: segw data path discard reason invalid ip version
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_TRANSPORT
+  human: segw data path discard reason invalid transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_IP_CHECKSUM
+  human: segw data path discard reason invalid ip checksum
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_IP_ADDRESS
+  human: segw data path discard reason invalid ip address
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_UNSUPPORTED_PROTOCOL
+  human: segw data path discard reason unsupported protocol
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_BLACKLISTED_SOURCE
+  human: segw data path discard reason blacklisted source
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_PORT_NUMBER
+  human: segw data path discard reason invalid port number
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_L4_CHECKSUM
+  human: segw data path discard reason invalid l4 checksum
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_L4_PACKET_LEN
+  human: segw data path discard reason invalid l4 packet length
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_REASON_INVALID_TCP_URG_PTR
+  human: segw data path discard reason invalid tcp urg ptr
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_PROTO_ARP
+  human: segw data path discard proto arp
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_PROTO_ICMP
+  human: segw data path discard proto icmp
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_DISCARD_PROTO_OTHERS
+  human: segw data path discard proto others
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_TOTAL_ICMP_RECVD
+  human: segw data path total icmp received
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_ECHO_REPLY
+  human: segw data path icmp echo reply
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_DEST_UNREACHABLE
+  human: segw data path icmp destination unreachable
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_SOURCE_QUENCH
+  human: segw data path icmp source quench
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_REDIRECT_MESSAGE
+  human: segw data path icmp redirect message
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_ECHO_REQUEST
+  human: segw data path icmp echo request
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_ROUTER_ADVERT
+  human: segw data path icmp router advert
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_ROUTER_SOLICITATION
+  human: segw data path icmp router solicitation
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_TTL_EXCEEDED
+  human: segw data path icmp ttl exceeded
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_TIMESTAMP
+  human: segw data path icmp timestamp
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_TRACEROUTE
+  human: segw data path icmp traceroute
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DP_ICMP_OTHERS
+  human: segw data path icmp others
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_UL_INCOMING_THROUGHPUT
+  human: segw ul incoming throughput
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_UL_OUTGOING_THROUGHPUT
+  human: segw ul outgoing throughput
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DL_INCOMING_THROUGHPUT
+  human: segw dl incoming throughput
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: SeGW_DL_OUTGOING_THROUGHPUT
+  human: segw dl outgoing throughput
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_DATA_PATH_PERF"
+- name: DP_IPSEC_TOTAL_TUNNEL
+  human: data path ipsec total tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_ACTIVE_TUNNEL
+  human: data path ipsec active tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_TUNNEL
+  human: data path ipsec peak tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_TOTAL_TRANSPORT
+  human: data path ipsec total transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_ACTIVE_TRANSPORT
+  human: data path ipsec active transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_TRANSPORT
+  human: data path ipsec peak transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_SETUP_RATE_TUNNEL
+  human: data path ipsec setup rate tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_SETUP_RATE_TUNNEL
+  human: data path ipsec peak setup rate tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_SETUP_RATE_TRANSPORT
+  human: data path ipsec setup rate transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_SETUP_RATE_TRANSPORT
+  human: data path ipsec peak setup rate transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_REL_RATE_TUNNEL
+  human: data path ipsec release rate tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_REL_RATE_TUNNEL
+  human: data path ipsec peak release rate tunnel
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_REL_RATE_TRANSPORT
+  human: data path ipsec release rate transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_PEAK_REL_RATE_TRANSPORT
+  human: data path ipsec peak release rate transport
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_TUNNEL_INACTIVITY_TIMEOUT_RATE
+  human: data path ipsec tunnel inactivity timeout rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_TUNNEL_INACTIVITY_TIMEOUT_PEAK_RATE
+  human: data path ipsec tunnel inactivity timeout peak rate
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_ERR_REPLAY
+  human: data path ipsec error replay
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_AUTH_FAILURE
+  human: data path ipsec authentication failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_ERR_INVALID_SA
+  human: data path ipsec error invalid sa
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_TOTAL_ERR
+  human: data path ipsec total error
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_DECRYPT_FAILURE
+  human: data path ipsec decrypt failure
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_BAD_HEADER
+  human: data path ipsec bad header
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: DP_IPSEC_BAD_TRAILER
+  human: data path ipsec bad trailer
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_IPSECPERF"
+- name: IKEV2_MIN
+  human: ikev2 minimum
+  bare: false
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_TRANSACTIONS"
+- name: IKEV2_MAX
+  human: ikev2 maximum
+  bare: false
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_TRANSACTIONS"
+- name: IKEV2_AVG
+  human: ikev2 average
+  bare: false
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_TRANSACTIONS"
+- name: IKEV2_MIN_LATENCY
+  human: ikev2 minimum latency
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: IKEV2_MAX_LATENCY
+  human: ikev2 maximum latency
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: IKEV2_AVG_LATENCY
+  human: ikev2 average latency
+  bare: true
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: DIAM_MIN_LATENCY
+  human: diameter minimum latency
+  bare: false   # REVIEW: DIAM_ is an IMS counter family (0% wrong in the IMS run); don't pull it to PACO
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: DIAM_MAX_LATENCY
+  human: diameter maximum latency
+  bare: false   # REVIEW: DIAM_ is an IMS counter family (0% wrong in the IMS run); don't pull it to PACO
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: DIAM_AVG_LATENCY
+  human: diameter average latency
+  bare: false   # REVIEW: DIAM_ is an IMS counter family (0% wrong in the IMS run); don't pull it to PACO
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#SeGW_LATENCY"
+- name: TOTAL_ECR_REQ_SENT
+  human: total equipment check request request sent
+  bare: false   # REVIEW: DIAMRE MS13 counter; same names are in peer_vnf.yaml (bare:false, guide shared with IMS)
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- name: NUM_ECA_RESP_RCVD_WITH_RC_2001
+  human: number of equipment check answer response received with result code 2001
+  bare: false   # REVIEW: DIAMRE MS13 counter; same names are in peer_vnf.yaml (bare:false, guide shared with IMS)
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- name: NUM_ECR_REQ_TIMEDOUT
+  human: number of equipment check request request timed out
+  bare: false   # REVIEW: DIAMRE MS13 counter; same names are in peer_vnf.yaml (bare:false, guide shared with IMS)
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- name: NUM_ECA_RESP_RCVD_WITH_RC_5003
+  human: number of equipment check answer response received with result code 5003
+  bare: false   # REVIEW: DIAMRE MS13 counter; same names are in peer_vnf.yaml (bare:false, guide shared with IMS)
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- name: NUM_ECA_RESP_RCVD_WITH_RC_XXXX
+  human: number of equipment check answer response received with result code xxxx
+  bare: false   # REVIEW: DIAMRE MS13 counter; same names are in peer_vnf.yaml (bare:false, guide shared with IMS)
+  src: "doc:Mavenir_SeGW_Performance_Counters_Reference_3_0#DIAMRE_MS13_INTERFACE"
+- name: kpiCurrentSysPerfMemUsage
+  human: kpicurrentsysperfmemusage
+  bare: false   # REVIEW: shared UAG platform real-time KPI (this file's own shared_terms says uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+- name: kpiCurrentSysPerfCPUUsage
+  human: kpicurrentsysperfcpuusage
+  bare: false   # REVIEW: shared UAG platform real-time KPI (this file's own shared_terms says uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+- name: kpiSysRedundancyValue
+  human: kpisysredundancyvalue
+  bare: false   # REVIEW: shared UAG platform real-time KPI (this file's own shared_terms says uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+- name: uag_componentStatus
+  human: uag componentstatus
+  bare: false   # REVIEW: shared UAG platform real-time KPI (this file's own shared_terms says uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+- name: uag_overloadStatus
+  human: uag overloadstatus
+  bare: false   # REVIEW: shared UAG platform real-time KPI (this file's own shared_terms says uag -> ims)
+  src: "doc:Mavenir_SeGW_Alarms_and_Events_Guide_3_0#real-time-kpis"
+bare_interfaces:
+- MS13
+- OpenFlow
+- CMPv2
+# note: config_params: "CLI Guide lists managed objects only; parameter tables are not extracted yet"
+na: {}
+
+

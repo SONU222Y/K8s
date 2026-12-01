@@ -1,0 +1,127 @@
+product: smf
+agent: paco_worker
+domain: PACO
+aliases:
+- smf
+- session management function
+- smf combo
+display: SMF
+components:
+- smf-ipm
+- smf-saegwsess
+- smf-vem
+- smf-n4iwf
+interfaces:
+- N4
+- N7
+- Gx
+- S5
+- S11
+kpis:
+- name: SMF_PFCP_SESSION_ESTABLISHMENT_SUCCESS_RATE
+  human: pfcp session establishment success rate
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PDP_SR
+  human: pdp context success rate
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_IP_ALLOC_COUNT
+  human: ip allocation count
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PFCP_SESSION_MODIFICATION_SUCCESS_RATE
+  human: pfcp session modification success rate
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PDP_CONTEXT_RSP_FAIL_SENT
+  human: pdp context rsp fail sent
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PFCP_SESSION_EST_REQ_SENT_COUNT
+  human: pfcp session est req sent count
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PFCP_SESSION_MOD_REQ_SENT_COUNT
+  human: pfcp session mod req sent count
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PDP_CONTEXT_RCVD_WO_SGSN_PLMN_MAPPING_FOUND
+  human: pdp context rcvd wo sgsn plmn mapping found
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PFCP_SESSION_REPORT_REQ_RECV_COUNT
+  human: pfcp session report req recv count
+  bare: true
+  src: db:kpi_definitions
+- name: SMF_PFCP_SESSION_DEL_REQ_SENT_COUNT
+  human: pfcp session del req sent count
+  bare: true
+  src: db:kpi_definitions
+kpi_topics:
+- smf ip pool utilization
+- smf pdu session establishment
+alarms:
+- name: Fault_Smf-Mvnr_IPPoolExhaust
+  human: smf ip pool exhausted
+  bare: true   # REVIEW: bare true: product name inside alarm name
+  src: scn:SD_00091
+- name: Fault_Smf-Mvnr_UdmLinkDown
+  human: smf udm link down
+  bare: true   # REVIEW: bare true: product name inside alarm name (AUSF has its own UdmLinkDown)
+  src: scn:SD_00094
+config_objects:
+- ip pool
+- retry profile
+- dnn
+doc_topics:
+- smf ip pool management
+- smf n4 pfcp session establishment
+symptoms:
+- text: Retrieve current IP utilization from SMF
+  scn: SD_00029-Show_usage_of_IP_Pool_in_SMF
+  self: true
+- text: Duplicate IP address assignment reported in smf-ipm logs
+  scn: SD_00197_smf-ip-assignment-troubleshoot
+  self: true
+- text: UE sessions failing at PDN connectivity or bearer setup stage
+  scn: SD_00197_smf-ip-assignment-troubleshoot
+  self: false
+- text: SMF unable to register with NRF
+  scn: SD_00155_Analyse_reason_for_SMF_to_NRF_link_Issue
+  self: true
+- text: 2G user attach failure
+  scn: SD_00467_Analyze_KPI_drop_SMF_PDP_Create_Session_Success_Rate
+  self: false
+- text: Service degradation / imbalance
+  scn: SD_00171-Check-SMF-saegwsess-pod-not-carrying-traffic
+  self: false
+- text: 2G subscriber unable to attach to the network
+  scn: SD_00467_Analyze_KPI_drop_SMF_PDP_Create_Session_Success_Rate
+  self: false
+- text: POD Status Not in running state
+  scn: SD_00451_S6b_Link_Alarm
+  self: false
+- text: Revenue loss risk from CDRs not reaching billing system
+  scn: SD_00487_Fault_SaegwC-Mvnr_SgwUnprocessedCdrFound
+  self: false
+- text: Revenue loss risk from CDRs not reaching billing system
+  scn: SD_00446_Fault_SaegwC-Mvnr_PgwUnprocessedCdrFound
+  self: false
+- text: SMF pods are not Ready despite being Running
+  scn: smf-pod-health-and-running-status-investigation
+  self: true
+- text: SMF pods are not in Running state
+  scn: smf-pod-health-and-running-status-investigation
+  self: true
+- text: SMF pods are not in Running state
+  scn: smf-pod-health-investigation
+  self: true
+- text: smf-cdf pods restarting or crashing
+  scn: SD_00245-smf-diameter-links-flapping
+  self: true
+bare_interfaces:
+- N4
+- N7
+- S5
+- S11
