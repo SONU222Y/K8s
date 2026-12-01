@@ -1,0 +1,456 @@
+product: provgw
+agent: paco_worker
+domain: PACO
+# PACO run (Paco_out_3): 119 Provisioning Gateway rows, 105 wrong (88.2%) -> mde 77, platform 17, mco 7, ims 2, cms 2.
+# PROVGW_ counters were 37/48 wrong, all -> mde. Southbound 38/38 wrong, northbound 39/51, notification 35/47.
+# Kafka rows 16/25 wrong (13 -> platform). Mean confidence of wrong rows 0.732: the router is confidently picking mde.
+# Cause: MDE has 28 smart-alarm queries naming ProvGW ("Investigate alarm 'ProvGW_NB_ASYNC_RES' in namespace ...-rgw
+#   [domain: MDE, product: RGW]"). "Provisioning Gateway" and PROVGW_* counters are in 0 IMS/MCO/MDE queries.
+aliases:
+- provisioning gateway
+- mavenir provisioning gateway
+- resource gateway
+- prov gw
+- provisioning-gateway
+# NOT added: bare "provgw" (28 MDE smart-alarm queries) and "rgw" (MDE product label). See shared_terms below.
+display: Provisioning Gateway
+components:
+- WorkflowService
+- DbGw
+- grule engine   # per-API orchestration rules
+- query transaction service
+- sb connectors   # REST and SOAP connectors to network elements
+interfaces:
+- NB HTTPS REST   # TMF 640/702 resource API from SOM/BSS
+- async response webhook
+- network notification webhook
+- Kafka databus
+- SB HTTPS REST   # to UDR, CCS and other NEs
+- SB SOAP   # to EPC-HSS and IMS-HSS
+- SB HTTP notifications
+- gRPC
+- Couchbase CRDL
+kpi_topics:
+- provisioning gateway northbound http requests and responses
+- provisioning gateway southbound http requests
+- provisioning gateway southbound http notifications from network elements
+- provisioning gateway http notifications
+- provisioning gateway async response webhook to som
+- provisioning gateway network notification webhook
+- provisioning gateway northbound kafka notifications
+- provisioning gateway kafka databus errors
+- provisioning gateway latency histogram
+- provisioning gateway http response codes
+alarms:
+- name: HttpRestSBProvisioningFailure
+  human: provisioning gateway rest southbound provisioning failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: HttpSoapSBProvisioningFailure
+  human: provisioning gateway soap southbound provisioning failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: HttpAsyncRespWebhookFailure
+  human: provisioning gateway async response webhook failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: HttpNetworkNotificationWebhookFailure
+  human: provisioning gateway network notification webhook failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: HttpRestSBCommunicationFailure
+  human: provisioning gateway rest southbound communication failure   # also in: mde
+  bare: false
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: HttpSoapSBCommunicationFailure
+  human: provisioning gateway soap southbound communication failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: HttpAsyncRespCommunicationFailure
+  human: provisioning gateway async response communication failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: HttpRestSBRollbackFailure
+  human: provisioning gateway rest southbound rollback failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: HttpSoapSBRollbackFailure
+  human: provisioning gateway soap southbound rollback failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: KafkaNetworkNotificationCommunicationFailure
+  human: provisioning gateway kafka network notification failure
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+config_objects: []
+doc_topics:
+- provisioning gateway northbound api tmf 640 and 702
+- nb to sb interworking and mediation
+- transaction-stateful provisioning
+- synchronous and asynchronous provisioning
+- idempotent orders with x-request-id
+- all-or-nothing provisioning and rollback
+- provisioning gateway oauth and basic auth
+- webhook client to som
+- multitenancy with bu and buid
+- grule orchestration and workflow
+- go template data transformation
+- provisioning gateway retry framework
+- ne notification aggregation to kafka
+- query transaction status
+- create and activate subscriber
+- modify subscriber
+- suspend and resume subscriber
+- change sim card
+- change imsi
+- mmtel supplementary service provisioning
+- udr 5g profile provisioning
+- ccs profile provisioning
+- epc hss provisioning
+- ims hss provisioning
+- vms provisioning
+- entitlement server provisioning
+- consumer ring back tone provisioning
+- fwa and ota service enablement
+- multicard support
+symptoms:
+- name: pg_sb_unreachable
+  human: "provisioning gateway cannot reach udr, ccs or hss southbound, provisioning orders fail"
+  signals: [HttpRestSBCommunicationFailure, HttpSoapSBCommunicationFailure, PROVGW_SB_HTTP_RCV_RESPONSE_5XX, PROVGW_SB_HTTP_SND_REQ_RCV_RSP_LATENCY]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: pg_sb_rejected
+  human: southbound network element rejects the provisioning request with 4xx
+  signals: [HttpRestSBProvisioningFailure, HttpSoapSBProvisioningFailure, PROVGW_SB_HTTP_RCV_RESPONSE_4XX, PROVGW_SB_HTTP_RCV_RESPONSE_400, PROVGW_SB_HTTP_RCV_RESPONSE_404]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: pg_rollback_failed
+  human: "provisioning rollback failed, subscriber left half provisioned"
+  signals: [HttpRestSBRollbackFailure, HttpSoapSBRollbackFailure]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: pg_webhook_failing
+  human: async response webhook to som failing or timing out
+  signals: [HttpAsyncRespWebhookFailure, HttpAsyncRespCommunicationFailure, PROVGW_NB_HTTP_RCV_RESPONSE_TIMEOUT, PROVGW_NB_HTTP_RCV_RESPONSE_5XX]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: pg_network_notification_webhook
+  human: network notifications not delivered to the webhook
+  signals: [HttpNetworkNotificationWebhookFailure]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#info"
+- name: pg_kafka_down
+  human: "network notifications not published to the kafka databus, brokers down or timing out"
+  signals: [KafkaNetworkNotificationCommunicationFailure, PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__ALL_BROKERS_DOWN, PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR_BROKER_NOT_AVAILABLE, PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__MSG_TIMED_OUT]
+  src: "doc:Mavenir-Provisioning-Gateway-Alarms-and-Events-Reference-Guide-1-0-6#critical"
+- name: pg_nb_rejects
+  human: "provisioning gateway rejects som or bss orders with 400, 401, 403 or 429"
+  signals: [PROVGW_NB_HTTP_SND_RESPONSE_400, PROVGW_NB_HTTP_SND_RESPONSE_401, PROVGW_NB_HTTP_SND_RESPONSE_403, PROVGW_NB_HTTP_SND_RESPONSE_429]
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: pg_slow
+  human: "provisioning orders slow, request to response latency high"
+  signals: [PROVGW_NB_HTTP_RCV_REQ_SND_RSP_LATENCY, PROVGW_SB_HTTP_SND_REQ_RCV_RSP_LATENCY]
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: pg_overloaded
+  human: provisioning gateway returns 503 to northbound clients
+  signals: [PROVGW_NB_HTTP_SND_RESPONSE_503]
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+config_params: []
+kpis:
+- name: PROVGW_NB_HTTP_RCV_REQUEST
+  human: nb http rcv request
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_202
+  human: nb http snd response 202
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_2XX
+  human: nb http snd response 2xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_400
+  human: nb http snd response 400
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_401
+  human: nb http snd response 401
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_403
+  human: nb http snd response 403
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_404
+  human: nb http snd response 404
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_406
+  human: nb http snd response 406
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_413
+  human: nb http snd response 413
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_415
+  human: nb http snd response 415
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_429
+  human: nb http snd response 429
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_4XX
+  human: nb http snd response 4xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_500
+  human: nb http snd response 500
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_503
+  human: nb http snd response 503
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_5XX
+  human: nb http snd response 5xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_6XX
+  human: nb http snd response 6xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_SND_RESPONSE_UNKNOWN
+  human: nb http snd response unknown
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_NB_HTTP_RCV_REQ_SND_RSP_LATENCY
+  human: nb http rcv req snd rsp latency
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#NB"
+- name: PROVGW_SB_HTTP_SND_REQUEST
+  human: sb http snd request
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_200
+  human: sb http rcv response 200
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_2XX
+  human: sb http rcv response 2xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_400
+  human: sb http rcv response 400
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_401
+  human: sb http rcv response 401
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_403
+  human: sb http rcv response 403
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_404
+  human: sb http rcv response 404
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_406
+  human: sb http rcv response 406
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_413
+  human: sb http rcv response 413
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_415
+  human: sb http rcv response 415
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_429
+  human: sb http rcv response 429
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_4XX
+  human: sb http rcv response 4xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_500
+  human: sb http rcv response 500
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_503
+  human: sb http rcv response 503
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_5XX
+  human: sb http rcv response 5xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_6XX
+  human: sb http rcv response 6xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_RESPONSE_UNKNOWN
+  human: sb http rcv response unknown
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_SND_REQ_RCV_RSP_LATENCY
+  human: sb http snd req rcv rsp latency
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB"
+- name: PROVGW_SB_HTTP_RCV_REQUEST
+  human: sb http rcv request
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_200
+  human: sb http snd response 200
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_2XX
+  human: sb http snd response 2xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_400
+  human: sb http snd response 400
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_403
+  human: sb http snd response 403
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_4XX
+  human: sb http snd response 4xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_500
+  human: sb http snd response 500
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_503
+  human: sb http snd response 503
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_SND_RESPONSE_5XX
+  human: sb http snd response 5xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_SB_HTTP_RCV_REQ_SND_RSP_LATENCY
+  human: sb http rcv req snd rsp latency
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#SB-Notif"
+- name: PROVGW_NB_HTTP_SND_REQUEST
+  human: nb http snd request
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_200
+  human: nb http rcv response 200
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_2XX
+  human: nb http rcv response 2xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_400
+  human: nb http rcv response 400
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_401
+  human: nb http rcv response 401
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_409
+  human: nb http rcv response 409
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_4XX
+  human: nb http rcv response 4xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_500
+  human: nb http rcv response 500
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_5XX
+  human: nb http rcv response 5xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_6XX
+  human: nb http rcv response 6xx
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_RCV_RESPONSE_TIMEOUT
+  human: nb http rcv response timeout
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_REST_RCV_RESPONSE_UNKNOWN
+  human: nb http rest rcv response unknown
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_NB_HTTP_SND_REQ_RCV_RSP_LATENCY
+  human: nb http snd req rcv rsp latency
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Webhook"
+- name: PROVGW_KAFKA_DATABUS_SND_REQUEST
+  human: kafka databus snd request
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_SUCCESS
+  human: kafka databus rcv response success
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__FAIL
+  human: kafka databus rcv response err  fail
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__TRANSPORT
+  human: kafka databus rcv response err  transport
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__MSG_TIMED_OUT
+  human: kafka databus rcv response err  msg timed out
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__ALL_BROKERS_DOWN
+  human: kafka databus rcv response err  all brokers down
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR__FATAL
+  human: kafka databus rcv response err  fatal
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR_REQUEST_TIMED_OUT
+  human: kafka databus rcv response err request timed out
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR_BROKER_NOT_AVAILABLE
+  human: kafka databus rcv response err broker not available
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_RCV_RESPONSE_ERR_NETWORK_EXCEPTION
+  human: kafka databus rcv response err network exception
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+- name: PROVGW_KAFKA_DATABUS_SND_REQ_RCV_RSP_LATENCY
+  human: kafka databus snd req rcv rsp latency
+  bare: true
+  src: "doc:Mavenir-Provisioning-Gateway-Performance-Counters-Guide-1-0-6#Kafka"
+bare_interfaces: []
+na:
+- config_objects: "product description documents features, not configuration objects"
+- config_params: no configuration parameter table in the guides
+
+# -------------------------------------------------------------------------------------------
+# PROPOSED: these only help if your loader/router reads them. Uncomment after adding support.
+# kpi_prefixes: [PROVGW_]          # CASE-SENSITIVE: MDE uses mixed-case ProvGW_ in smart-alarm names
+# anchor_precedence: hard          # "provisioning gateway" beats http, response, kafka, notification, network
+# shared_terms:
+#   provgw: mde-if-smartalarm      # MDE frame: "Investigate alarm 'ProvGW...' in namespace ...rgw"; otherwise PACO
+#   rgw: mde                       # 44 MDE queries
+#   ccs: mde                       # 168 MDE queries
+#   kafka: platform                # kafka rows went to platform 13 times
+#   http: none                     # 76 IMS queries
+#   soap: ims                      # 35 IMS queries
+#   hss: ims                       # 304 IMS queries
+# example_queries:
+#   - why are provisioning gateway southbound requests to udr failing with 5xx
+#   - show provisioning gateway northbound 429 responses for the last day
+#   - is the provisioning gateway kafka databus down
+#   - which provisioning gateway alarm fires when a rollback fails

@@ -47,7 +47,7 @@ kpi_topics:                      # + was empty
 alarms:
 - name: EID_UAG_MISSING_P_CSCF_ADDRESS_CONFIG
   human: epdg missing p-cscf address config   # + "epdg" added: the name contains UAG and P-CSCF, both strong IMS anchors
-  bare: true                     # + was false. Match the FULL name only, before splitting it into words. [VERIFY with IMS owner]
+  bare: false   # REVIEW: EID_UAG_* = shared UAG platform (uag -> ims) [VERIFY]
   src: doc:ePDG_Product_Description_10.0_v1.5#7.13
 # + ePDG alarms used in troubleshooting trees C4/C5 (Telecom_Foundations.html, from your docs). [VERIFY against the ePDG alarm guide]
 # EID_ is shared across products (241 PACO queries, and IMS EID rows went to paco 32 times), so only full names count.
@@ -61,7 +61,7 @@ alarms:
   src: doc:Telecom_Foundations#tree-C5
 - name: EID_MAX_SA_CAPACITY_REACHED
   human: epdg max sa capacity reached
-  bare: true
+  bare: false   # REVIEW: owned by segw.yaml (SeGW alarm guide); keep context-only here
   src: doc:Telecom_Foundations#P11-quiz
 - name: EID_GTPC_INTERFACE_DOWN
   human: gtpc interface down
