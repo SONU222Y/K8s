@@ -1,0 +1,15 @@
+# Optional — remove from kustomization.yaml if you only need port-forward / an internal Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: knowledge-portal
+spec:
+  ingressClassName: nginx            # change to your controller's class
+  rules:
+    - host: portal.example.internal  # change to your hostname
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: knowledge-portal, port: {name: http}}

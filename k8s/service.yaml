@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: knowledge-portal
+  labels: {app.kubernetes.io/name: knowledge-portal}
+spec:
+  selector: {app.kubernetes.io/name: knowledge-portal}
+  ports:
+    - {name: http, port: 80, targetPort: http}

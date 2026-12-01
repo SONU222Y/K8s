@@ -1,0 +1,45 @@
+# Knowledge-graph seed edges, transcribed from blueprint/04_KNOWLEDGE_GRAPH_SCHEMA.md §4.
+# Page §14 triples are merged on top of these at build time (duplicates collapse).
+#
+# Names are resolved against taxonomy names/aliases. Anything that does not resolve
+# becomes an "External" node and is listed in the build report.
+# Subject "*5gcore" expands to every paco.5gcore.* node except the object itself
+# (the "any-5GC-NF" rows); those edges are tagged wildcard: true.
+
+edges:
+  - [AMF,  COMMUNICATES_WITH, SMF,  "N11 / Namf_Comm"]
+  - [SMF,  USES,              UPF,  "N4 / PFCP"]
+  - [AMF,  COMMUNICATES_WITH, AUSF, "Nausf — authentication"]
+  - [AUSF, DEPENDS_ON,        UDM,  "Nudm — auth vectors"]
+  - [AUSF, USES,              UDSF, "context storage"]
+  - [SMF,  DEPENDS_ON,        UDM,  "subscription data"]
+  - [SMF,  DEPENDS_ON,        PCF,  "policy/QoS rules"]
+  - [PCF,  DEPENDS_ON,        BSF,  "binding lookup"]
+  - [AMF,  DEPENDS_ON,        NRF,  "NF discovery"]
+  - ["*5gcore", ROUTES_THROUGH, SCP,  "SBI message routing"]
+  - ["*5gcore", ROUTES_THROUGH, SEPP, "inter-PLMN roaming security (N32)"]
+  - [ePDG, DEPENDS_ON,        SeGW, "IPsec tunnel termination"]
+  - [ePDG, COMMUNICATES_WITH, SMF,  "S2b — VoWiFi PDN"]
+  - [MME,  COMMUNICATES_WITH, "HSS (IMS)", "S6a Diameter"]
+  - [MME,  COMMUNICATES_WITH, SMF,  "N26 — 4G/5G mobility handover"]
+  - [CSCF, COMMUNICATES_WITH, "HSS (IMS)", "Cx Diameter"]
+  - [TAS,  COMMUNICATES_WITH, CSCF, "ISC interface"]
+  - [TAS,  COMMUNICATES_WITH, "HSS (IMS)", "Sh Diameter"]
+  - [TAS,  DEPENDS_ON,        "UDR (PACO)", "Unified Data Repository lookups"]
+  - [UAG,  COMMUNICATES_WITH, CSCF, "SIP relay, P-CSCF role"]
+  - [UAG,  USES,              TAS,  "SCC/SRVCC access transfer"]
+  - [WSG,  DEPENDS_ON,        CDB,  "subscriber provisioning data"]
+  - [WSG,  DEPENDS_ON,        "HSS (IMS)", "HSS provisioning interface"]
+  - [WSG,  DEPENDS_ON,        TAS,  "service document access"]
+  - [AGW,  DEPENDS_ON,        CDB,  "BSF/GBA key bootstrapping"]
+  - [MCO,  COMMUNICATES_WITH, "MME/HSS equivalents", "SRI/MAP to HLR for MT-SMS"]
+  - [MCO,  COMMUNICATES_WITH, "CCS (PACO)", "charging — CCR/CDR/SDR"]
+  - [MDE,  DEPENDS_ON,        ProvGW, "provisioning event hand-off"]
+  - [MDE,  USES,              "CRDL Data Layer", "Couchbase persistence, shared with UDR"]
+  - [CMS,  MANAGES,           IMS,  "FCAPS (fault/config/perf/security)"]
+  - [CMS,  MANAGES,           PACO, "FCAPS (fault/config/perf/security)"]
+  - [CMS,  MANAGES,           RAN,  "FCAPS (fault/config/perf/security)"]
+  - [CMS,  DOCUMENTED_IN,     "Mavenir_CMS_Product_Description_Guide_9_0", ""]
+  - [RAN,  FEEDS_INTO,        PACO, "radio-side attach/registration triggers core procedures"]
+  - [O-RAN, SPECIALIZES,      "RAN Architecture", "open-interface variant of CU/DU/RU split"]
+  - [NTN,  EXTENDS,           "RAN Architecture", "satellite/NB-IoT access"]

@@ -1,0 +1,172 @@
+# Machine-readable taxonomy for the portal.
+# Transcribed from blueprint/01_TAXONOMY.md (tree), 06_SME_OWNERSHIP_AND_ROADMAP.md
+# (priority / complexity / owner / roadmap level) and 02_ARCHITECTURE.md §3
+# (verification_status). Edit THIS file, not the prose docs, to change the nav,
+# explorer facets, graph nodes or roadmap.
+#
+# level: roadmap level from 06 (1-14). null = the roadmap in 06 does not place
+#        this node; the build report lists these as gaps.
+# sme:   key into sme_profiles below. null = node is absent from the SME map in 06.
+
+sme_profiles:
+  foundation:       {priority: Medium,   complexity: Beginner,     owner: "Training/Enablement team"}
+  cms-mgmt:         {priority: High,     complexity: Advanced,     owner: "Platform/NFV-ops team"}
+  cms-ops:          {priority: Medium,   complexity: Intermediate, owner: "Platform/NFV-ops team"}
+  ims-critical:     {priority: Critical, complexity: Expert,       owner: "IMS core / edge SME"}
+  ims-high:         {priority: High,     complexity: Advanced,     owner: "IMS core SME"}
+  ims-medium:       {priority: Medium,   complexity: Advanced,     owner: "IMS core / media SME", note: "06 lists complexity as Intermediate–Advanced"}
+  mco:              {priority: High,     complexity: Intermediate, owner: "Messaging/SMS SME", note: "extraction backlog — needs Phase-1 discovery pass"}
+  mde:              {priority: Critical, complexity: Advanced,     owner: "Mediation/charging SME", note: "biggest knowledge gap — needs Phase-1 discovery + final PD guide"}
+  paco-critical:    {priority: Critical, complexity: Expert,       owner: "5G Core / 4G EPC SME"}
+  paco-high:        {priority: High,     complexity: Advanced,     owner: "5G Core SME"}
+  paco-medium:      {priority: Medium,   complexity: Intermediate, owner: "5G Core SME"}
+  paco-secgw:       {priority: High,     complexity: Advanced,     owner: "Security gateway SME"}
+  paco-media:       {priority: Medium,   complexity: Advanced,     owner: "Media/NAT SME"}
+  paco-prov:        {priority: Medium,   complexity: Intermediate, owner: "Provisioning SME"}
+  paco-cpc:         {priority: Critical, complexity: Advanced,     owner: "Solution architect"}
+  ran-arch:         {priority: High,     complexity: Advanced,     owner: "RAN SME"}
+  ran-ops:          {priority: High,     complexity: Intermediate, owner: "RAN ops SME"}
+  ran-l2l3:         {priority: High,     complexity: Intermediate, owner: "RAN L2/L3 support"}
+  ran-business:     {priority: Low,      complexity: Beginner,     owner: "Product/solutions team"}
+
+roadmap_levels:
+  1:  {name: "Foundation",             detail: "Telecom Basics, Networking, Linux, Databases, Docker, Kubernetes, Cloud Native"}
+  2:  {name: "Troubleshooting Fund.",  detail: "Generic fault-isolation method (applied later to every domain's §9)"}
+  3:  {name: "RAN Architecture",       detail: "gNB/eNB, CU/DU/RU split, O-RAN"}
+  4:  {name: "RAN Operations",         detail: "Procedures, Configuration & Lifecycle, Failure Trees"}
+  5:  {name: "RAN Business + NTN",     detail: "NTN/NB-IoT, Business View"}
+  6:  {name: "EPC (4G Core)",          detail: "MME"}
+  7:  {name: "5G Core Control Plane",  detail: "AMF, AUSF, SMF, UDM/UDR/UDSF, NRF/NSSF/PCF/SEPP/SCP"}
+  8:  {name: "5G Core User Plane",     detail: "UPF, SeGW, ePDG, Media Engine, ProvGW"}
+  9:  {name: "IMS Core",               detail: "CSCF, HSS, CDB"}
+  10: {name: "IMS Edge + Services",    detail: "UAG, TAS/CTAS, WSG, AGW, MRF, PeerVNFs"}
+  11: {name: "MCO (Messaging)",        detail: "SMS Protocols, Routing & Lookup, Policy & Rules, Charging"}
+  12: {name: "CMS (Platform Mgmt)",    detail: "Fault/Config/Perf/Security Management across all NFs"}
+  13: {name: "MDE (Mediation)",        detail: "Media/Charging Engine, CRDL, ProvGW Integration, Kafka"}
+  14: {name: "Cross-Domain Mastery",   detail: "Dependency Mapping + Knowledge Graph traversal across all domains; real production scenarios combining 2+ domains"}
+
+domains:
+  - id: foundation
+    name: FOUNDATION
+    title: "Foundation"
+    verification_status: conceptual
+    sme: foundation
+    source_needed: "LEARNINGS/01-02 study notes"
+    subdomains:
+      - {id: foundation.telecom-basics,               name: "Telecom Basics",               level: 1, sme: foundation}
+      - {id: foundation.networking,                   name: "Networking",                   level: 1, sme: foundation}
+      - {id: foundation.linux,                        name: "Linux",                        level: 1, sme: foundation}
+      - {id: foundation.databases,                    name: "Databases",                    level: 1, sme: foundation}
+      - {id: foundation.docker,                       name: "Docker",                       level: 1, sme: foundation}
+      - {id: foundation.kubernetes,                   name: "Kubernetes",                   level: 1, sme: foundation}
+      - {id: foundation.cloud-native,                 name: "Cloud Native",                 level: 1, sme: foundation}
+      - {id: foundation.troubleshooting-fundamentals, name: "Troubleshooting Fundamentals", level: 2, sme: foundation}
+
+  - id: cms
+    name: CMS
+    title: "Centralized Management System"
+    verification_status: verified
+    sme: cms-mgmt
+    source_needed: "CMS/dataset/CMS_discovery.md (+ CMS queries file)"
+    subdomains:
+      - {id: cms.architecture,             name: "Architecture",             level: 12, sme: cms-mgmt}
+      - {id: cms.fault-management,         name: "Fault Management",         level: 12, sme: cms-mgmt}
+      - {id: cms.configuration-management, name: "Configuration Management", level: 12, sme: cms-mgmt}
+      - {id: cms.performance-management,   name: "Performance Management",   level: 12, sme: cms-mgmt}
+      - {id: cms.security-management,      name: "Security Management",      level: 12, sme: cms-mgmt}
+      - {id: cms.cli,                      name: "CLI",                      level: 12, sme: cms-ops}
+      - {id: cms.apis,                     name: "APIs",                     level: 12, sme: cms-ops}
+      - {id: cms.troubleshooting,          name: "Troubleshooting",          level: 12, sme: cms-ops}
+
+  - id: ims
+    name: IMS
+    title: "IP Multimedia Subsystem"
+    verification_status: verified
+    sme: ims-critical
+    source_needed: "IMS/dataset/{NF}_discovery.md + {NF}_queries.md"
+    subdomains:
+      - {id: ims.agw,      name: "AGW",        level: 10, sme: ims-medium}
+      - {id: ims.cdb,      name: "CDB",        level: 9,  sme: ims-high}
+      - {id: ims.cscf,     name: "CSCF",       level: 9,  sme: ims-critical}
+      - {id: ims.hss,      name: "HSS",        level: 9,  sme: ims-high, aliases: ["HSS (IMS)"]}
+      - {id: ims.imc,      name: "IMC",        level: null, sme: ims-medium}
+      - {id: ims.mrf,      name: "MRF",        level: 10, sme: ims-medium}
+      - {id: ims.peervnfs, name: "PeerVNFs",   level: 10, sme: ims-high}
+      - {id: ims.tas,      name: "TAS / CTAS", level: 10, sme: ims-critical, aliases: ["TAS", "CTAS", "TAS/CTAS"]}
+      - {id: ims.uag,      name: "UAG",        level: 10, sme: ims-critical}
+      - {id: ims.wsg,      name: "WSG",        level: 10, sme: ims-high}
+
+  - id: mco
+    name: MCO
+    title: "Message Controller"
+    verification_status: draft
+    sme: mco
+    source_needed: "Phase-1 discovery on DOC/MCO/MCO_R3.0-08.08_PD_B13 1.pdf → MCO/dataset/MCO_discovery.md"
+    subdomains:
+      - {id: mco.sms-protocols, name: "SMS Protocols",         level: 11,   sme: mco}
+      - {id: mco.routing-lookup, name: "Routing & Lookup",     level: 11,   sme: mco}
+      - {id: mco.policy-rules,  name: "Policy & Rules Engine", level: 11,   sme: mco}
+      - {id: mco.charging,      name: "Charging",              level: 11,   sme: mco}
+      - {id: mco.platform,      name: "Platform",              level: null, sme: mco}
+
+  - id: mde
+    name: MDE
+    title: "Media/Data Engine & Mediation Layer"
+    verification_status: draft
+    sme: mde
+    source_needed: "Phase-1 discovery on the MDE draft PD guide → MDE/dataset/MDE_discovery.md"
+    subdomains:
+      - {id: mde.media-charging,      name: "Media/Charging Engine", level: 13, sme: mde}
+      - {id: mde.crdl,                name: "CRDL Data Layer",       level: 13, sme: mde, aliases: ["CRDL"]}
+      - {id: mde.provgw-integration,  name: "ProvGW Integration",    level: 13, sme: mde}
+      - {id: mde.kafka,               name: "Kafka Event Pipeline",  level: 13, sme: mde, aliases: ["Kafka"]}
+
+  - id: paco
+    name: PACO
+    title: "Packet Core"
+    verification_status: verified
+    sme: paco-critical
+    source_needed: "PACO/dataset/{NF}_discovery.md"
+    subdomains:
+      - {id: paco.epc.mme,       name: "MME",  group: "EPC",     level: 6, sme: paco-critical}
+      - {id: paco.5gcore.amf,    name: "AMF",  group: "5G Core", level: 7, sme: paco-critical}
+      - {id: paco.5gcore.ausf,   name: "AUSF", group: "5G Core", level: 7, sme: paco-high}
+      - {id: paco.5gcore.smf,    name: "SMF",  group: "5G Core", level: 7, sme: paco-critical, verification_status: verified-architecture-only}
+      - {id: paco.5gcore.upf,    name: "UPF",  group: "5G Core", level: 8, sme: paco-critical, verification_status: verified-architecture-only}
+      - {id: paco.5gcore.udm,    name: "UDM",  group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.udr,    name: "UDR",  group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only, aliases: ["UDR (PACO)", "PACO UDR"]}
+      - {id: paco.5gcore.udsf,   name: "UDSF", group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.nrf,    name: "NRF",  group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.nssf,   name: "NSSF", group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.pcf,    name: "PCF",  group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.scp,    name: "SCP",  group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.sepp,   name: "SEPP", group: "5G Core", level: 7, sme: paco-high,     verification_status: verified-architecture-only}
+      - {id: paco.5gcore.n3iwf,  name: "N3IWF", group: "5G Core", level: null, sme: paco-medium, verification_status: verified-architecture-only}
+      - {id: paco.5gcore.nef,    name: "NEF",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only}
+      - {id: paco.5gcore.bsf,    name: "BSF",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only}
+      - {id: paco.5gcore.dns,    name: "DNS",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only}
+      - {id: paco.5gcore.dra,    name: "DRA",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only}
+      - {id: paco.5gcore.aaa,    name: "AAA",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only}
+      - {id: paco.5gcore.ccs,    name: "CCS",  group: "5G Core", level: null, sme: paco-medium,  verification_status: verified-architecture-only, aliases: ["CCS (PACO)"]}
+      - {id: paco.segw,          name: "SeGW",         level: 8, sme: paco-secgw}
+      - {id: paco.epdg,          name: "ePDG",         level: 8, sme: paco-secgw}
+      - {id: paco.media-engine,  name: "Media Engine", level: 8, sme: paco-media}
+      - {id: paco.provgw,        name: "ProvGW",       level: 8, sme: paco-prov}
+      - {id: paco.cpc-architecture, name: "CPC Architecture", level: null, sme: paco-cpc}
+
+  - id: ran
+    name: RAN
+    title: "Radio Access Network"
+    verification_status: conceptual
+    sme: ran-arch
+    source_needed: "Phase-1 discovery on DOC/RAN/*.pdf (Architecture, O-RAN, NTN, NR Solution, Installation & Deployment); LEARNINGS/03-06 (Procedures, Config & Lifecycle, Failure Trees, Business View)"
+    subdomains:
+      - {id: ran.architecture,            name: "Architecture",              level: 3,    sme: ran-arch, aliases: ["RAN Architecture"]}
+      - {id: ran.o-ran,                   name: "O-RAN",                     level: 3,    sme: ran-arch}
+      - {id: ran.ntn,                     name: "NTN",                       level: 5,    sme: ran-arch}
+      - {id: ran.nr-solution,             name: "NR Solution",               level: null, sme: null}
+      - {id: ran.installation-deployment, name: "Installation & Deployment", level: null, sme: null}
+      - {id: ran.procedures,              name: "Procedures",                level: 4,    sme: ran-ops}
+      - {id: ran.config-lifecycle,        name: "Configuration & Lifecycle", level: 4,    sme: ran-ops}
+      - {id: ran.failure-trees,           name: "Failure Trees",             level: 4,    sme: ran-l2l3}
+      - {id: ran.business-view,           name: "Business View",             level: 5,    sme: ran-business}
