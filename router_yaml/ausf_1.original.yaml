@@ -1,0 +1,177 @@
+product: ausf
+agent: paco_worker
+domain: PACO
+aliases:
+- ausf
+- authentication server function
+display: AUSF
+components:
+- ausf-auth
+- ausf-man
+- ausf-sorprotect
+- ausf-upuprotect
+interfaces:
+- N12
+- N13
+kpi_topics:
+- authentication
+config_objects: []
+doc_topics:
+- 5g aka authentication
+- eap aka prime authentication
+- eap tls authentication
+- residential gateway authentication
+- sqn resynchronization
+- steering of roaming protection
+- ue parameters update protection
+- overload control
+- pod self protection
+- udsf context storage
+- sepp discovery and status subscription
+alarms:
+- name: UdmLinkDown
+  human: udm link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: UdsfLinkDown
+  human: udsf link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: AvroSchemaNotRegistered
+  human: avro schema not registered
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: HTTP503Raised
+  human: http 503 overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: HTTP429Raised
+  human: http 429 overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: OCIRaised
+  human: oci overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: PodSelfProtectCpuSet
+  human: pod self protection cpu set
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: PodSelfProtectMemSet
+  human: pod self protection memory set
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: TLSKeyringRaised
+  human: eap tls keyring raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: KafkaConnectionDown
+  human: kafka connection down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: SEPPLinkDown
+  human: sepp link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+na:
+  symptom.report: no scenario symptoms for this product yet
+kpis:
+- name: AUSF_UDSF_UECONTEXT_GET_OK_COUNT
+  human: udsf uecontext get ok count
+  bare: true
+  src: pdf
+- name: AUSF_UDSF_UECONTEXT_DEL_TIMEOUT_COUNT
+  human: udsf uecontext del timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NUDM_NOTIFICATION_OK_COUNT
+  human: nudm notification ok count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_EAP_SESSION_REQ_RECV_TOTAL
+  human: nausf eap session req recv total
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_EAP_AKA_SESSION_REQ_OK_COUNT
+  human: nausf eap aka session req ok count
+  bare: true
+  src: pdf
+- name: AUSF_NRF_AUTH_SEPP_STATUS_NOTIF_RECV_TOTAL
+  human: nrf auth sepp status notif recv total
+  bare: true
+  src: pdf
+- name: AUSF_UDSF_UECONTEXT_PUT_TIMEOUT_COUNT
+  human: udsf uecontext put timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_NF_AUTHORIZATION_FAIL_COUNT
+  human: nausf nf authorization fail count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_SORPROTECTION_REQ_OK_COUNT
+  human: nausf sorprotection req ok count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_AUTH_UDM_DISCOVERY_TIMEOUT_COUNT
+  human: nausf auth udm discovery timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_AUTH_AV_5G_AKA_OK_COUNT
+  human: nausf auth av 5g aka ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_AV_5G_AKA_REQ_RECV_TOTAL
+  human: nausf auth av 5g aka req recv total
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_RESYNC_5G_AKA_OK_COUNT
+  human: nausf auth resync 5g aka ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_AV_EAP_TLS_OK_COUNT
+  human: nausf auth av eap tls ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_CONFIRMATION_REJECT_COUNT
+  human: nausf confirmation reject count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_DEREGISTER_OK_COUNT
+  human: nausf deregister ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_UPUPROTECTION_REQ_OK_COUNT
+  human: nausf upuprotection req ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_CNF_HTTP_503_COUNT
+  human: cnf http 503 count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_OCI_COUNT
+  human: nausf oci count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NRF_AUTH_SEPP_DISCOVERY_FAIL_COUNT
+  human: nrf auth sepp discovery fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_RG_AUTH_REQ_OK_COUNT
+  human: nausf rg auth req ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NUDM_GENERATE_AUTHDATA_REQ_FAIL_COUNT
+  human: nudm generate authdata req fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_UDSF_UEAUTH_GET_FAIL_COUNT
+  human: udsf ueauth get fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_UDSF_DEREGISTER_DEL_UECONTEXT_OK_COUNT
+  human: udsf deregister del uecontext ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+bare_interfaces:
+- N12
+- N13

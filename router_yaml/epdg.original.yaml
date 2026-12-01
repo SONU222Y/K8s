@@ -1,0 +1,127 @@
+product: epdg
+agent: paco_worker
+domain: PACO
+aliases:
+- epdg
+- evolved packet data gateway
+display: ePDG
+components:
+- epdg-sm
+- epdg-cp
+- epdg-up
+- epdg-me
+interfaces:
+- SWu
+- SWm
+- S2b
+kpi_topics: []
+alarms:
+- name: EID_UAG_MISSING_P_CSCF_ADDRESS_CONFIG
+  human: missing p-cscf address config
+  bare: false
+  src: doc:ePDG_Product_Description_10.0_v1.5#7.13
+config_objects:
+- localPcscfOverride
+doc_topics:
+- untrusted non-3gpp access over swu
+- dead peer detection
+- eap aka authentication
+- eap tls authentication
+- imsi filtering and block listing
+- dynamic blocklisting
+- mobike
+- handover from wifi to 3gpp access
+- handover from 3gpp access to wifi
+- pgw selection
+- p-cscf discovery
+- p-cscf override
+- idle bearer detection for ims apn bearers
+- wireless priority service
+- backoff timer
+- dedicated bearer management
+- emergency pdn connection support
+- ikev2 message fragmentation
+- aaa initiated session abort and re-authorization
+- lawful interception sessions
+- dual stack support
+symptoms: []
+config_params: []
+kpis:
+- name: EPDG_NUM_IKEV2_IKE_SA_SETUP_SUCCESS
+  human: num ikev2 ike sa setup success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_IKEV2_CHILD_SA_SETUP_SUCCESS
+  human: num ikev2 child sa setup success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_AUTH_PHASE_IKE_SA
+  human: total auth phase ike sa
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_MATURE_IKE_SA
+  human: total mature ike sa
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_OF_LOCAL_SUBSCRIBERS
+  human: num of local subscribers
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_CONN_SETUP_REQ_FAIL
+  human: pdn conn setup req fail
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_CONN_SETUP_REQ_SUCC
+  human: pdn conn setup req succ
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_ACTIVE_PDN_CONNECTIONS
+  human: total active pdn connections
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DEDICATED_BEARER_SETUP_REQ_PGW_FAIL
+  human: dedicated bearer setup req pgw fail
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_IRAT_HO_REQ_FROM_WIFI_TO_LTE
+  human: total irat ho req from wifi to lte
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_GTPV2_AVG_LATENCY
+  human: gtpv2 avg latency
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DP_DISCARD_REASON_RATE_LIMITING
+  human: dp discard reason rate limiting
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DIAM_AVG_LATENCY
+  human: diam avg latency
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_AUTH_AND_AUTHORIZE_REQ_SUCCESS
+  human: num auth and authorize req success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_DISCONN_REQ_SUCC
+  human: pdn disconn req succ
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DP_IPSEC_SETUP_RATE_TUNNEL
+  human: dp ipsec setup rate tunnel
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_IKEV2_RESP_IKE_AUTH_REQ_RECVD
+  human: ikev2 resp ike auth req recvd
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_GTPU_AVG_INCOMING_THROUGHPUT
+  human: gtpu avg incoming throughput
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+bare_interfaces:
+- SWu
+- SWm
+- S2b
+na:
+  symptom.report: no scenario symptoms for this product yet

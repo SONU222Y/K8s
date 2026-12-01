@@ -1,0 +1,307 @@
+product: epdg
+agent: paco_worker
+domain: PACO
+# PACO run (Paco_out_3): 302 ePDG rows, 39 wrong (12.9%) -> ims 17, mde 12, mco 5, platform 3, cms 2.
+# With an EPDG_ counter: 1.7% wrong. Without one: 19.9% wrong. The misses were plain-language metric rows
+# (latency 5/14, peak system transactions 6/19 -> mde/mco), IKE wording (7/34 -> ims) and "How do I configure..." (-> ims/cms).
+# kpi_topics and symptoms were empty, so plain-language questions had nothing ePDG-specific to match.
+aliases:
+- epdg
+- evolved packet data gateway
+- e-pdg                          # + spelling variant
+- evolved pdg                    # + short form
+- untrusted non-3gpp access gateway   # + what it is, as engineers describe it
+# NOT added: "vowifi" / "wi-fi calling". Add only if your labelled set routes VoWiFi questions to PACO, not IMS. [VERIFY]
+display: ePDG
+components:
+- epdg-sm
+- epdg-cp
+- epdg-up
+- epdg-me
+interfaces:
+- SWu
+- SWm
+- S2b
+- S2b-U                          # + user-plane leg to PGW-U / UPF Combo
+- IKEv2                          # + protocol on SWu. IMS data has 1 IKE query; SeGW is also PACO, so it's safe for routing
+- IPsec
+kpi_topics:                      # + was empty
+- ike sa setup
+- ike auth phase
+- child sa setup
+- ikev2 failure reasons
+- ipsec tunnel setup rate
+- pdn connection setup
+- active pdn connections
+- s2b create session
+- swm der dea authentication
+- dedicated bearer setup
+- wifi to lte handover
+- gtpv2 latency
+- diameter latency on swm
+- gtp-u throughput
+- data plane discards and rate limiting
+- epdg local subscribers
+- epdg peak system transactions   # [VERIFY name against the counters guide] 6 of 19 wrong -> mde
+- epdg gateway control latency     # [VERIFY name against the counters guide] latency 5 of 14 wrong -> mco/mde
+alarms:
+- name: EID_UAG_MISSING_P_CSCF_ADDRESS_CONFIG
+  human: epdg missing p-cscf address config   # + "epdg" added: the name contains UAG and P-CSCF, both strong IMS anchors
+  bare: true                     # + was false. Match the FULL name only, before splitting it into words. [VERIFY with IMS owner]
+  src: doc:ePDG_Product_Description_10.0_v1.5#7.13
+# + ePDG alarms used in troubleshooting trees C4/C5 (Telecom_Foundations.html, from your docs). [VERIFY against the ePDG alarm guide]
+# EID_ is shared across products (241 PACO queries, and IMS EID rows went to paco 32 times), so only full names count.
+- name: EID_AAA_UNREACHABLE
+  human: epdg aaa unreachable
+  bare: true
+  src: doc:Telecom_Foundations#tree-C4
+- name: EID_PGW_RESTARTED
+  human: epdg pgw restarted
+  bare: true
+  src: doc:Telecom_Foundations#tree-C5
+- name: EID_MAX_SA_CAPACITY_REACHED
+  human: epdg max sa capacity reached
+  bare: true
+  src: doc:Telecom_Foundations#P11-quiz
+- name: EID_GTPC_INTERFACE_DOWN
+  human: gtpc interface down
+  bare: false                    # GTP-C is also on SMF/SGW: needs ePDG context
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: EID_GTPU_INTERFACE_DOWN
+  human: gtpu interface down
+  bare: false
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: EID_DIAM_PEER_DOWN
+  human: diameter peer down
+  bare: false                    # IMS has Diameter peers too: never a standalone anchor
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: EID_DNS_SERVER_DOWN
+  human: dns server down
+  bare: false                    # generic
+  src: doc:Telecom_Foundations#wifi-failure-table
+config_objects:
+- localPcscfOverride
+# TODO: add the real ePDG config object names from the ePDG configuration guide (not in the files I have).
+# "How do I configure..." questions were sent to ims/cms; config object names are the strongest fix for those.
+doc_topics:
+- untrusted non-3gpp access over swu
+- dead peer detection
+- eap aka authentication
+- eap tls authentication
+- imsi filtering and block listing
+- dynamic blocklisting
+- mobike
+- handover from wifi to 3gpp access
+- handover from 3gpp access to wifi
+- pgw selection
+- epdg p-cscf discovery            # + prefixed: bare "p-cscf" is an IMS anchor (CSCF rows 0% wrong in the IMS run; don't break it)
+- epdg p-cscf override             # + prefixed
+- epdg idle bearer detection for ims apn bearers   # + prefixed
+- wireless priority service
+- backoff timer
+- dedicated bearer management
+- emergency pdn connection support
+- ikev2 message fragmentation
+- aaa initiated session abort and re-authorization
+- lawful interception sessions
+- dual stack support
+- dns naptr srv lookup for pgw selection   # + S-NAPTR/SRV/A for the APN FQDN (steps 12-13 of the Wi-Fi flow)
+symptoms:                        # + was empty. Source: trees C4, C5 and the Wi-Fi failure table (from your docs)
+- name: epdg_wifi_calling_fails
+  human: wi-fi calling fails but normal mobile calls work
+  signals: [EPDG_NUM_IKEV2_IKE_SA_SETUP_SUCCESS, EPDG_PDN_CONN_SETUP_REQ_FAIL]
+  src: doc:Telecom_Foundations#noc-scenario
+- name: epdg_auth_fails_aaa
+  human: epdg attach fails at authentication, ike sa success rate falls, aaa slow or unreachable
+  signals: [EID_AAA_UNREACHABLE, NUM_DER_REQUESTS_TIMED_OUT, TOTAL_DER_REQUEST_SENT]
+  src: doc:Telecom_Foundations#tree-C4
+- name: epdg_subscriber_rejected
+  human: aaa rejects the subscriber on swm, result codes 4001 or 5050 to 5052
+  signals: [NUM_DEA_RESP_WITH_RC_2001]
+  src: doc:Telecom_Foundations#wifi-failure-table   # note CR-G4: standard codes are 5450-5452 (TS 29.273) [VERIFY]
+- name: epdg_bad_identity_or_attack
+  human: ike auth fails before aaa, bad idi or possible attack, check imsi filter and block list
+  signals: [EPDG_IKEV2_RESP_IKE_AUTH_REQ_RECVD]
+  src: doc:Telecom_Foundations#tree-C4
+- name: epdg_ike_flood
+  human: ike flood or reconnect storm, max sa capacity reached
+  signals: [EID_MAX_SA_CAPACITY_REACHED, EPDG_TOTAL_IKEV2_IKE_SA_SETUP_ATTEMPTS]
+  src: doc:Telecom_Foundations#P11-quiz
+- name: epdg_no_data_session
+  human: ike succeeds but no data session, pdn connection setup failures rise
+  signals: [EPDG_PDN_CONN_SETUP_REQ_FAIL, EPDG_CSR_SND_RETRY]
+  src: doc:Telecom_Foundations#tree-C5
+- name: epdg_pgw_restarted
+  human: pgw restarted or not answering echo, epdg retries create session
+  signals: [EID_PGW_RESTARTED, EPDG_CSR_SND_RETRY]
+  src: doc:Telecom_Foundations#tree-C5
+- name: epdg_pgw_out_of_ip
+  human: pgw has no free ue ip addresses, create session response cause 84
+  signals: [EPDG_CSR_RSP_RCV_84]
+  src: doc:Telecom_Foundations#tree-C5
+- name: epdg_apn_unknown
+  human: apn unknown, create session response cause 78
+  signals: [EPDG_CSR_RSP_RCV_78]
+  src: doc:Telecom_Foundations#tree-C5
+- name: epdg_pgw_dns_fails
+  human: epdg cannot resolve the pgw through dns
+  signals: [EID_DNS_SERVER_DOWN]
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: epdg_user_plane_lost
+  human: user plane tunnel lost after setup on s2b-u
+  signals: [EID_GTPU_INTERFACE_DOWN]
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: epdg_no_pcscf_address
+  human: epdg does not send a p-cscf address to the phone, vowifi registration cannot start
+  signals: [EID_UAG_MISSING_P_CSCF_ADDRESS_CONFIG]
+  src: doc:ePDG_Product_Description_10.0_v1.5#7.13
+config_params: []
+kpis:
+- name: EPDG_NUM_IKEV2_IKE_SA_SETUP_SUCCESS
+  human: num ikev2 ike sa setup success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_IKEV2_CHILD_SA_SETUP_SUCCESS
+  human: num ikev2 child sa setup success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_AUTH_PHASE_IKE_SA
+  human: total auth phase ike sa
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_MATURE_IKE_SA
+  human: total mature ike sa
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_OF_LOCAL_SUBSCRIBERS
+  human: num of local subscribers
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_CONN_SETUP_REQ_FAIL
+  human: pdn conn setup req fail
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_CONN_SETUP_REQ_SUCC
+  human: pdn conn setup req succ
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_ACTIVE_PDN_CONNECTIONS
+  human: total active pdn connections
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DEDICATED_BEARER_SETUP_REQ_PGW_FAIL
+  human: dedicated bearer setup req pgw fail
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_TOTAL_IRAT_HO_REQ_FROM_WIFI_TO_LTE
+  human: total irat ho req from wifi to lte
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_GTPV2_AVG_LATENCY
+  human: gtpv2 avg latency
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DP_DISCARD_REASON_RATE_LIMITING
+  human: dp discard reason rate limiting
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DIAM_AVG_LATENCY
+  human: diam avg latency
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_NUM_AUTH_AND_AUTHORIZE_REQ_SUCCESS
+  human: num auth and authorize req success
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_PDN_DISCONN_REQ_SUCC
+  human: pdn disconn req succ
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_DP_IPSEC_SETUP_RATE_TUNNEL
+  human: dp ipsec setup rate tunnel
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_IKEV2_RESP_IKE_AUTH_REQ_RECVD
+  human: ikev2 resp ike auth req recvd
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+- name: EPDG_GTPU_AVG_INCOMING_THROUGHPUT
+  human: gtpu avg incoming throughput
+  bare: true
+  src: doc:Mavenir_ePDG_Performance_Counters_Reference_Guide_10.0_v1.3
+# + Counters named in your docs (as quoted in Telecom_Foundations.html) but missing above. [VERIFY spelling against the guide]
+- name: EPDG_TOTAL_IKEV2_IKE_SA_SETUP_ATTEMPTS
+  human: total ikev2 ike sa setup attempts
+  bare: true
+  src: doc:Telecom_Foundations#wifi-flow
+- name: EPDG_TOTAL_IKEV2_CHILD_SA_SETUP_ATTEMPTS
+  human: total ikev2 child sa setup attempts
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: EPDG_PDN_CONN_SETUP_REQ
+  human: pdn conn setup req
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: EPDG_CSR_SND
+  human: s2b create session request sent
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: EPDG_CSR_SND_RETRY
+  human: s2b create session request retry
+  bare: true
+  src: doc:Telecom_Foundations#tree-C5
+- name: EPDG_CSR_RSP_RCV_SUCC
+  human: s2b create session response success
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: EPDG_CSR_RSP_RCV_78
+  human: create session response cause 78 apn unknown
+  bare: true
+  src: doc:Telecom_Foundations#tree-C5
+- name: EPDG_CSR_RSP_RCV_84
+  human: create session response cause 84 no free ue ip address
+  bare: true
+  src: doc:Telecom_Foundations#tree-C5
+- name: EPDG_DEDICATED_BEARER_SETUP_REQ_PGW
+  human: dedicated bearer setup req pgw
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: EPDG_DEDICATED_BEARER_SETUP_REQ_PGW_SUCC
+  human: dedicated bearer setup req pgw success
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+# ePDG SWm counters WITHOUT the EPDG_ prefix. Generic prefixes like NUM_ were 82% wrong in the PACO run,
+# so only the full name may anchor. [VERIFY these belong to the ePDG counter group]
+- name: TOTAL_DER_REQUEST_SENT
+  human: epdg swm der requests sent
+  bare: true
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: NUM_DER_REQUESTS_TIMED_OUT
+  human: epdg swm der requests timed out
+  bare: true
+  src: doc:Telecom_Foundations#wifi-failure-table
+- name: NUM_DEA_RESP_WITH_RC_2001
+  human: epdg swm dea responses with result code 2001
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+bare_interfaces:
+- SWu
+- SWm
+- S2b
+- S2b-U
+na: {}                      # was "no scenario symptoms for this product yet"
+
+# ---------------------------------------------------------------------------
+# PROPOSED: these only help if your loader/router reads them. Uncomment after adding support.
+# kpi_prefixes: [EPDG_]
+# kpi_patterns: [EPDG_CSR_RSP_RCV_*, EPDG_IKEV2_FAILED_REASON_*]
+# anchor_precedence: hard          # "epdg" beats "latency", "configure", "p-cscf"
+# shared_terms:
+#   p-cscf: ims
+#   uag: ims
+#   latency: none                  # latency went to mco/mde; never decide on it alone
+# example_queries:                 # paraphrases of the failing styles (do NOT copy test-set rows verbatim)
+#   - what is the average gtpv2 latency on the epdg towards the pgw
+#   - how do I configure pgw selection on the epdg
+#   - why are ike sa setups failing on the epdg after the upgrade
+#   - show epdg peak system transactions for the last week

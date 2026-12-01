@@ -1,0 +1,348 @@
+product: ausf
+agent: paco_worker
+domain: PACO
+# PACO run (Paco_out_3): 466 AUSF rows, 115 wrong (24.7%) -> ims 71, platform 16, ran 13, mco 9, cms 4, mde 2.
+# With an AUSF_ counter: 6.3% wrong. Without one: metric questions 41.4%, diagnostic questions 68.3% (mostly -> ims).
+# Every wrong row already contains "AUSF". Additions below give the router more AUSF-specific signal
+# and replace the one word that pulls to IMS ("authentication").
+aliases:
+- ausf
+- authentication server function
+- nausf                     # + SBI service name used in counters and API paths (Nausf_UEAuthentication)
+- ausf-auth                 # + component names, as users type them
+- ausf-man
+display: AUSF
+components:
+- ausf-auth
+- ausf-man
+- ausf-sorprotect
+- ausf-upuprotect
+interfaces:
+- N12
+- N13
+- Nausf                     # + service-based interface name (TS 29.509)
+kpi_topics:
+# - authentication          # REMOVED: bare "authentication" appears in 64 IMS queries; it pulled AUSF rows to ims
+- 5g aka authentication
+- eap aka prime authentication
+- eap tls authentication
+- authentication vector generation
+- res star confirmation
+- sqn resynchronization
+- udm discovery
+- udsf ue context storage
+- steering of roaming protection
+- ue parameters update protection
+- residential gateway authentication
+- nf authorization
+- ausf overload
+- ausf pod self protection   # "per pod" phrasing went to platform (10 of 18 wrong); keep "pod" tied to ausf
+config_objects: []           # TODO: fill from the AUSF configuration guide (not in the files I have)
+doc_topics:
+- 5g aka authentication
+- eap aka prime authentication
+- eap tls authentication
+- residential gateway authentication
+- sqn resynchronization
+- steering of roaming protection
+- ue parameters update protection
+- overload control
+- pod self protection
+- udsf context storage
+- sepp discovery and status subscription
+- supi and suci in 5g authentication   # + "SUPI" rows: 9 of 10 wrong. SUPI is PACO-wide (UDM/AMF), same worker, so safe
+- home network authentication result   # + RES*/XRES* confirmation step (steps 11-12)
+alarms:
+- name: UdmLinkDown
+  human: udm link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: UdsfLinkDown
+  human: udsf link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: AvroSchemaNotRegistered
+  human: avro schema not registered
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: HTTP503Raised
+  human: http 503 overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: HTTP429Raised
+  human: http 429 overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: OCIRaised
+  human: oci overload raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: PodSelfProtectCpuSet
+  human: pod self protection cpu set
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: PodSelfProtectMemSet
+  human: pod self protection memory set
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: TLSKeyringRaised
+  human: eap tls keyring raised
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: KafkaConnectionDown
+  human: kafka connection down
+  bare: false               # keep false: "kafka" pulls to platform
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: SEPPLinkDown
+  human: sepp link down
+  bare: false
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+# + Diagnostic questions were the worst AUSF bucket (68.3% wrong). These symptoms are written the way people ask.
+#   Source: troubleshooting tree C1 and the 5G registration failure table in Telecom_Foundations.html (from your docs).
+#   Entry shape copied from alarms; check it matches what your loader expects for "symptoms".
+symptoms:
+- name: ausf_auth_failing_registration
+  human: 5g registration fails at authentication, ausf success rate drops
+  signals: [AUSF_NAUSF_AUTH_REQ_RECV_TOTAL, AUSF_NAUSF_AUTH_REQ_OK_COUNT]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_requests_flat
+  human: ausf request counter flat while registrations fail, problem is before the ausf in amf or ran
+  signals: [AUSF_NAUSF_AUTH_REQ_RECV_TOTAL]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_cannot_reach_udm
+  human: ausf cannot reach udm, generate auth data requests time out or fail
+  signals: [UdmLinkDown, AUSF_NUDM_GENERATE_AUTHDATA_REQ_TIMEOUT_COUNT, AUSF_NUDM_GENERATE_AUTHDATA_REQ_FAIL_COUNT]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_udm_discovery_failing
+  human: ausf cannot discover a udm through nrf, discovery fails or times out
+  signals: [AUSF_NRF_AUTH_UDM_DISCOVERY_FAIL_COUNT, AUSF_NRF_AUTH_UDM_DISCOVERY_TIMEOUT_COUNT, AUSF_NAUSF_AUTH_UDM_DISCOVERY_NOT_POSSIBLE_COUNT]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_confirmation_rejects
+  human: ausf confirmation rejects rising, wrong res star from sim, key data or sqn out of sync
+  signals: [AUSF_NAUSF_CONFIRMATION_REJECT_COUNT, AUSF_NAUSF_CONFIRMATION_VALIDATION_FAIL_COUNT, AUSF_NAUSF_AUTH_RESYNC_5G_AKA_OK_COUNT]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_overload
+  human: ausf overloaded, http 503 or 429 returned, pod self protection active
+  signals: [HTTP503Raised, HTTP429Raised, PodSelfProtectCpuSet, PodSelfProtectMemSet, AUSF_CNF_HTTP_503_COUNT, AUSF_CNF_HTTP_429_COUNT]
+  src: doc:Telecom_Foundations#tree-C1
+- name: ausf_udsf_context_lost
+  human: ausf cannot save or read authentication context in udsf
+  signals: [UdsfLinkDown, AUSF_UDSF_UECONTEXT_PUT_TIMEOUT_COUNT, AUSF_UDSF_UEAUTH_GET_FAIL_COUNT]
+  src: doc:Telecom_Foundations#registration-failure-table
+- name: ausf_eap_tls_failing
+  human: eap tls authentication failing on ausf, certificate or keyring problem
+  signals: [TLSKeyringRaised, AUSF_NAUSF_EAP_TLS_SESSION_FAILURE_COUNT]
+  src: doc:Telecom_Foundations#counter-table   # + "EAP-TLS" rows: 10 of 10 wrong in the PACO run
+- name: ausf_roaming_auth_sepp
+  human: roaming authentication fails, ausf cannot reach or discover sepp
+  signals: [SEPPLinkDown, AUSF_NRF_AUTH_SEPP_DISCOVERY_FAIL_COUNT]
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#4.3
+- name: ausf_nf_token_refused
+  human: ausf refuses nf authorization token, clock drift or oauth scope
+  signals: [AUSF_NAUSF_NF_AUTHORIZATION_FAIL_COUNT]
+  src: doc:Telecom_Foundations#nrf-failure-table
+na: {}                      # was "no scenario symptoms for this product yet"
+kpis:
+- name: AUSF_UDSF_UECONTEXT_GET_OK_COUNT
+  human: udsf uecontext get ok count
+  bare: true
+  src: pdf
+- name: AUSF_UDSF_UECONTEXT_DEL_TIMEOUT_COUNT
+  human: udsf uecontext del timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NUDM_NOTIFICATION_OK_COUNT
+  human: nudm notification ok count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_EAP_SESSION_REQ_RECV_TOTAL
+  human: nausf eap session req recv total
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_EAP_AKA_SESSION_REQ_OK_COUNT
+  human: nausf eap aka session req ok count
+  bare: true
+  src: pdf
+- name: AUSF_NRF_AUTH_SEPP_STATUS_NOTIF_RECV_TOTAL
+  human: nrf auth sepp status notif recv total
+  bare: true
+  src: pdf
+- name: AUSF_UDSF_UECONTEXT_PUT_TIMEOUT_COUNT
+  human: udsf uecontext put timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_NF_AUTHORIZATION_FAIL_COUNT
+  human: nausf nf authorization fail count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_SORPROTECTION_REQ_OK_COUNT
+  human: nausf sorprotection req ok count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_AUTH_UDM_DISCOVERY_TIMEOUT_COUNT
+  human: nausf auth udm discovery timeout count
+  bare: true
+  src: pdf
+- name: AUSF_NAUSF_AUTH_AV_5G_AKA_OK_COUNT
+  human: nausf auth av 5g aka ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_AV_5G_AKA_REQ_RECV_TOTAL
+  human: nausf auth av 5g aka req recv total
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_RESYNC_5G_AKA_OK_COUNT
+  human: nausf auth resync 5g aka ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_AUTH_AV_EAP_TLS_OK_COUNT
+  human: nausf auth av eap tls ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_CONFIRMATION_REJECT_COUNT
+  human: nausf confirmation reject count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_DEREGISTER_OK_COUNT
+  human: nausf deregister ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_UPUPROTECTION_REQ_OK_COUNT
+  human: nausf upuprotection req ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_CNF_HTTP_503_COUNT
+  human: cnf http 503 count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_OCI_COUNT
+  human: nausf oci count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NRF_AUTH_SEPP_DISCOVERY_FAIL_COUNT
+  human: nrf auth sepp discovery fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NAUSF_RG_AUTH_REQ_OK_COUNT
+  human: nausf rg auth req ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_NUDM_GENERATE_AUTHDATA_REQ_FAIL_COUNT
+  human: nudm generate authdata req fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_UDSF_UEAUTH_GET_FAIL_COUNT
+  human: udsf ueauth get fail count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+- name: AUSF_UDSF_DEREGISTER_DEL_UECONTEXT_OK_COUNT
+  human: udsf deregister del uecontext ok count
+  bare: true
+  src: doc:Mavenir_AUSF_Operations_Management_Guide_v3.0#3
+# + Counters named in your docs (as quoted in Telecom_Foundations.html) but missing above. [VERIFY spelling against the guide]
+- name: AUSF_NAUSF_AUTH_REQ_RECV_TOTAL
+  human: nausf auth req recv total
+  bare: true
+  src: doc:Telecom_Foundations#tree-C1
+- name: AUSF_NAUSF_AUTH_REQ_OK_COUNT
+  human: nausf auth req ok count
+  bare: true
+  src: doc:Telecom_Foundations#kpi-table
+- name: AUSF_NRF_AUTH_UDM_DISCOVERY_TOTAL
+  human: nrf auth udm discovery total
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NRF_AUTH_UDM_DISCOVERY_OK_COUNT
+  human: nrf auth udm discovery ok count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NRF_AUTH_UDM_DISCOVERY_FAIL_COUNT
+  human: nrf auth udm discovery fail count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NRF_AUTH_UDM_DISCOVERY_TIMEOUT_COUNT
+  human: nrf auth udm discovery timeout count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_AUTH_UDM_DISCOVERY_NOT_POSSIBLE_COUNT
+  human: nausf auth udm discovery not possible count
+  bare: true
+  src: doc:Telecom_Foundations#break-it
+- name: AUSF_NUDM_GENERATE_AUTHDATA_REQ_TOTAL
+  human: nudm generate authdata req total
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NUDM_GENERATE_AUTHDATA_OK_COUNT
+  human: nudm generate authdata ok count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NUDM_GENERATE_AUTHDATA_REQ_TIMEOUT_COUNT
+  human: nudm generate authdata req timeout count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_CONFIRMATION_REQ_RECV_TOTAL
+  human: nausf confirmation req recv total
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_CONFIRMATION_ACCEPT_COUNT
+  human: nausf confirmation accept count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_CONFIRMATION_VALIDATION_FAIL_COUNT
+  human: nausf confirmation validation fail count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_CONFIRMATION_CONTEXT_NOT_FOUND_COUNT
+  human: nausf confirmation context not found count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_CNF_HTTP_429_COUNT
+  human: cnf http 429 count
+  bare: true
+  src: doc:Telecom_Foundations#tree-C1
+- name: AUSF_NAUSF_CONGESTION_COUNT
+  human: nausf congestion count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_LIVENESS_PROBES_COUNT
+  human: nausf liveness probes count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_REQ_NOT_READY_COUNT
+  human: nausf req not ready count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_DEREGISTER_TOTAL
+  human: nausf deregister total
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_EAP_TLS_SESSION_SUCCESS_COUNT
+  human: nausf eap tls session success count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_EAP_TLS_SESSION_FAILURE_COUNT
+  human: nausf eap tls session failure count
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+- name: AUSF_NAUSF_EAP_TLS_SESSION_DROPED_COUNT
+  human: nausf eap tls session dropped count   # "DROPED" is the vendor's spelling
+  bare: true
+  src: doc:Telecom_Foundations#counter-table
+bare_interfaces:
+- N12
+- N13
+- Nausf
+
+# ---------------------------------------------------------------------------
+# PROPOSED: these only help if your loader/router reads them. Uncomment after adding support.
+# kpi_prefixes: [AUSF_]           # any AUSF_* token = AUSF, without listing every counter
+# anchor_precedence: hard         # an alias match ("ausf") beats task words ("per pod", "authentication", "kafka")
+# shared_terms:                   # words that must NOT decide the worker on their own
+#   authentication: ims           # 64 IMS queries
+#   pod: platform
+#   kafka: platform
+# example_queries:                # paraphrases of the failing styles (do NOT copy test-set rows verbatim)
+#   - why are 5g authentications failing on the ausf since this morning
+#   - break down ausf auth requests per pod for the busiest hour
+#   - is eap-tls failing on ausf because of the keyring
+#   - which supi ranges see confirmation rejects on ausf
