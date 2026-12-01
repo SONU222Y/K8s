@@ -53,6 +53,8 @@ k8s/                 Namespace, Deployment (non-root, read-only FS), PDB, Servic
 
 ## Adding a page
 
+New to this? Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) step by step. Blank template: `content/templates/PAGE_TEMPLATE.md`.
+
 1. Write `content/pages/<NAME>.md` using the template (`#/doc/03_PAGE_TEMPLATE.md`), with an `id` that exists in `content/taxonomy.yaml`.
 2. Run `make build`. The validation gate (blueprint 07 §3) fails the build when:
    - the front-matter breaks the schema or uses a bad enum value
