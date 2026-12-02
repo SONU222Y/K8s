@@ -1,0 +1,318 @@
+# =============================================================================================
+# Test-dataset scrutiny definition
+# Purpose : decide, for every row of a router test set, whether the row is VALID, needs a fix,
+#           or must leave the scored set. Matches dataset_validation/plan.png (phases 0-4).
+# Use     : a script reads this file, applies the rules in order, writes the output columns.
+# Edit    : everything marked [VERIFY] or "calibrate" must be filled from YOUR data first.
+# =============================================================================================
+version: 1
+last_updated: 2026-12-02
+
+# ---------------------------------------------------------------------------------------------
+# 1. Inputs
+# ---------------------------------------------------------------------------------------------
+inputs:
+  test_set:
+    file: "IMS_out_3.xlsx | Paco_out_3.xlsx"   # one run per file
+    sheet: Results
+    columns:
+      row_id: Excel Row
+      query: Query
+      expected: Expected Agent
+      picked: Picked Agent          # NOT used for scrutiny (would be tautological); only for phase 4
+      confidence: Confidence        # NOT used for scrutiny
+  catalog:                          # product YAMLs of EVERY worker, not only PACO
+    glob: "router_yaml/**/*.yaml"
+    fields: {worker: agent, product: product, aliases: aliases, entities: [kpis, alarms, config_objects],
+             interfaces: interfaces, bare_interfaces: bare_interfaces}
+  rag:
+    search: full_corpus             # NEVER filter by the expected label
+    top_k: 10
+    chunk_domain_field: domain      # [VERIFY] metadata key that says which worker's docs a chunk is from
+    chunk_source_field: source
+  workers: [ims, paco, mco, mde, cms, platform, ran]
+  worker_aliases:                   # normalise label spellings
+    ims_worker: ims
+    paco_worker: paco
+    mco-worker: mco
+    mde-worker: mde
+    cms-worker: cms
+    platform-worker: platform
+    ran-worker: ran
+
+# ---------------------------------------------------------------------------------------------
+# 2. Definitions (what each verdict MEANS)
+# ---------------------------------------------------------------------------------------------
+definitions:
+  VALID: >
+    One clear question, only real entity names, answerable from the RAG corpus, evidence comes
+    from exactly one domain and that domain is the expected label, in scope, realistic, unique,
+    no sensitive data. Two experts with only the docs would agree on the answer AND the owner.
+  MULTI_DOMAIN: >
+    Answerable, but two or more workers legitimately own it (shared entity, split evidence).
+    Not an error. Score it as correct if the router picks any accepted worker.
+  RELABEL: The question is fine; the expected label is wrong. Fix the label.
+  REWRITE: >
+    Owner is clear but the wording is broken: typo or invented entity, term not in the corpus,
+    two questions in one, or an over-used template. Fix the text, keep the row.
+  OUT_OF_SCOPE: >
+    Not answerable from your documents, or about a system you do not run (other vendor,
+    other operator, third-party system). Move to a separate "router should decline" test.
+  DROP: Malformed, exact or near duplicate, or sensitive data that cannot be masked. Remove.
+
+# ---------------------------------------------------------------------------------------------
+# 3. Normalisation (used by duplicate / template rules)
+# ---------------------------------------------------------------------------------------------
+normalise:
+  steps:
+    - lowercase_except_entities      # entities are matched case-sensitively first, then replaced
+    - replace_entities: {counter: CTR, alarm: ALM, config: CFG, product_alias: PROD}
+    - replace_numbers: N
+    - strip_punctuation: true
+    - collapse_whitespace: true
+  pattern_key: first_12_tokens_after_replacement
+
+entity_patterns:                     # case-sensitive regexes
+  alarm_eid:      '\bEID_[A-Za-z0-9_]+\b'
+  alarm_fault:    '\bFault_[A-Za-z0-9]+-[A-Za-z0-9]+_[A-Za-z0-9_]+\b'
+  counter_upper:  '\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){2,}\b'
+  counter_lower:  '\b[a-z][a-z0-9]*(?:_[a-z0-9]+){2,}\b'     # Media Engine style
+  camel_object:   '\b[a-z]+(?:[A-Z][a-z0-9]+){1,}\b'         # SeGW CLI objects, kpiCurrent...
+  interface:      '\b(?:N\d{1,2}|S\d{1,2}[a-z]?|SW[a-z]|S2b(?:-U)?|Gx|Rx|Ro|Rf|Cx|Sh|Gi|SGi|SGs|MS13)\b'
+
+sensitive_patterns:
+  imsi:     '\b\d{15}\b'
+  msisdn:   '(?<!\d)\+?\d{10,13}(?!\d)'
+  ipv4:     '\b(?:\d{1,3}\.){3}\d{1,3}\b'
+  ipv6:     '\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b'
+  fqdn_3gpp: '\b[\w.-]+\.3gppnetwork\.org\b'
+
+# ---------------------------------------------------------------------------------------------
+# 4. Term lists
+# ---------------------------------------------------------------------------------------------
+terms:
+  foreign_vendors:                  # [VERIFY] remove any vendor that IS deployed in your network
+    [ericsson, nokia, huawei, zte, samsung, cisco, juniper, affirmed, casa systems, metaswitch,
+     ribbon, amdocs, netcracker, f5]
+  foreign_cloud: [aws, amazon web services, azure, gcp, google cloud]
+  foreign_operators: []             # [VERIFY] fill with operator names/domains that are NOT yours
+  third_party_systems:              # systems you integrate with but do not document internally
+    - {term: aaa server internals, note: "3GPP AAA is third party (Foundations glossary)"}
+    - {term: bss, note: "provisioning gateway northbound client; its internals are out of scope"}
+    - {term: crm}
+    - {term: som, note: "only the ProvGW webhook side is in scope"}
+  # Words that must NEVER decide the owner on their own (evidence from the PACO and IMS runs).
+  shared_terms:
+    authentication: {pulls_to: ims,      evidence: "64 IMS queries; AUSF rows -> ims 71"}
+    pod:            {pulls_to: platform, evidence: "'per pod' frame 10/18 wrong -> platform"}
+    kafka:          {pulls_to: platform, evidence: "kafka rows -> platform 14"}
+    configuration:  {pulls_to: cms,      evidence: "242 CMS queries"}
+    audit:          {pulls_to: cms,      evidence: "audit 9/10 wrong -> cms (IMS run)"}
+    policy:         {pulls_to: none,     evidence: "376 PACO + 47 IMS hits"}
+    version:        {pulls_to: none,     evidence: "100 PACO + 23 IMS hits"}
+    media:          {pulls_to: ims,      evidence: "36 IMS queries (MRF/SBC)"}
+    memory:         {pulls_to: mde,      evidence: "65 MDE queries"}
+    uag:            {pulls_to: ims,      evidence: "489 IMS queries"}
+    p-cscf:         {pulls_to: ims,      evidence: "CSCF rows 0% wrong in IMS run"}
+    hss:            {pulls_to: ims,      evidence: "304 IMS queries; also serves the packet core"}
+    soap:           {pulls_to: ims,      evidence: "35 IMS queries"}
+    ccs:            {pulls_to: mde,      evidence: "168 MDE queries, 0 PACO rows"}
+    rgw:            {pulls_to: mde,      evidence: "44 MDE queries"}
+    smtp:           {pulls_to: mco,      evidence: "35 MCO queries"}
+    smpp:           {pulls_to: mco,      evidence: "60 MCO queries"}
+    sms:            {pulls_to: mco,      evidence: "sms 6/7 wrong -> mco"}
+    charging:       {pulls_to: mde,      evidence: "167 PACO + 32 MCO hits; CDF/CCF -> mde"}
+    latency:        {pulls_to: none,     evidence: "went to mco/mde"}
+    diameter:       {pulls_to: none,     evidence: "38 IMS + 16 MCO + PACO"}
+    http:           {pulls_to: none,     evidence: "18 IMS queries; ProvGW NB/SB -> mde"}
+    EID_:           {pulls_to: none,     evidence: "prefix in PACO (241), IMS and platform alarms"}
+  generic_phrases:                  # too vague to name an owner without a product
+    [latency is high, service is down, why is it failing, check the alarms, health check,
+     show the kpis, what is the status]
+
+# ---------------------------------------------------------------------------------------------
+# 5. Thresholds (fill from the calibration set: 50 known-good + 50 known-bad rows)
+# ---------------------------------------------------------------------------------------------
+thresholds:
+  min_words: 4
+  template_max_count: 5             # or template_max_share, whichever is smaller
+  template_max_share: 0.01
+  fuzzy_entity_max_edit_distance: 2
+  rag_min_similarity: calibrate      # value that best separates the 50 good from the 50 bad rows
+  rag_owner_majority: 0.60           # weighted share of top-k evidence for "one owner"
+  rag_runner_up_max: 0.30
+  rag_split_max_top_share: 0.50      # below this = evidence split
+  judge_runs: 2
+  human_sample_of_valid: 0.05
+
+# ---------------------------------------------------------------------------------------------
+# 6. Rules (applied in this order; a row collects ALL flags, then section 7 picks one verdict)
+# ---------------------------------------------------------------------------------------------
+rules:
+  # ---------- Layer 1: no LLM ----------
+  - id: R1
+    name: malformed
+    check: "words < min_words OR unfilled placeholder OR broken encoding"
+    params: {placeholders: ['\{[^}]+\}', '<[A-Za-z]+>', '\bXXX\b', '\bTBD\b', '\bTODO\b'], bad_chars: ['�']}
+    flag: MALFORMED
+  - id: R2
+    name: duplicate
+    check: "same pattern_key AND same expected label as an earlier row"
+    flag: DUPLICATE
+  - id: R3
+    name: contradiction
+    check: "same pattern_key but different expected labels"
+    flag: CONTRADICTION
+  - id: R4
+    name: template_heavy
+    check: "pattern_key count > min(template_max_count, template_max_share * rows)"
+    flag: TEMPLATE_HEAVY
+    note: "IMS run: 'audit checklist ... UAG version ... policy' x10, all wrong"
+  - id: R5
+    name: entity_exists
+    check: "every entity_patterns match exists in catalog entities OR verbatim in the RAG corpus"
+    on_miss: "fuzzy match within fuzzy_entity_max_edit_distance -> TYPO (suggest), else UNKNOWN_ENTITY"
+    flag: [TYPO, UNKNOWN_ENTITY]
+  - id: R6
+    name: entity_owner_vs_label
+    check: "an entity with bare:true is owned by a worker != expected"
+    flag: LABEL_SUSPECT
+    record: suggested_label
+  - id: R7
+    name: shared_entity
+    check: "entity owned by 2+ workers, OR bare:false in every catalog file, OR matches shared_terms EID_"
+    flag: MULTI_DOMAIN
+  - id: R8
+    name: anchors
+    check: "count product aliases + bare interfaces per worker (ignore shared_terms)"
+    flag_if_zero: UNANCHORED
+    flag_if_two_or_more_workers: CROSS_DOMAIN
+    flag_if_only_shared_terms: SHARED_TERMS_ONLY
+  - id: R9
+    name: foreign_terms
+    check: "any of terms.foreign_* or terms.third_party_systems present (word-bounded, case-insensitive)"
+    flag: FOREIGN_TERM
+  - id: R10
+    name: out_of_vocabulary
+    check: "acronym or entity-like token that appears 0 times in the RAG corpus"
+    flag: OOV_TERM
+  - id: R11
+    name: multi_intent
+    check: "2+ question marks OR connector between two requests"
+    params: {connectors: ['\band also\b', '\bthen (?:explain|show|list)\b', '\badditionally\b', '\bas well as\b.*\?']}
+    flag: MULTI_INTENT
+  - id: R12
+    name: sensitive_data
+    check: "any sensitive_patterns match (skip if inside an entity name)"
+    flag: SENSITIVE
+  - id: R12b
+    name: generic_question
+    check: "UNANCHORED AND (matches generic_phrases OR no entity)"
+    flag: TOO_VAGUE
+
+  # ---------- Layer 2: RAG evidence (full corpus, no filter) ----------
+  - id: R13
+    name: answerable
+    check: "max_similarity >= rag_min_similarity OR a top-k chunk contains a query entity verbatim"
+    flag_if_false: NOT_ANSWERABLE
+  - id: R14
+    name: evidence_owner
+    check: "similarity-weighted domain vote over top_k"
+    flag_if: "top_domain != expected AND top_share >= rag_owner_majority AND expected_share <= rag_runner_up_max"
+    flag: LABEL_SUSPECT
+    record: [rag_top_domain, rag_top_share, rag_expected_share]
+  - id: R15
+    name: evidence_split
+    check: "top_share < rag_split_max_top_share"
+    flag: AMBIGUOUS
+  - id: R16
+    name: entity_in_expected_docs
+    check: "key entity appears verbatim in a chunk whose domain == expected"
+    results: {expected_only: STRONG_VALID, other_only: LABEL_SUSPECT, both: MULTI_DOMAIN, none: NO_ENTITY_EVIDENCE}
+
+  # ---------- Layer 3: LLM judge (only rows with any flag except STRONG_VALID) ----------
+  - id: R17
+    name: llm_judge
+    runs: judge_runs
+    temperature: 0
+    flag_if_runs_disagree: JUDGE_DISAGREE
+    prompt: |
+      You check a test dataset for a router that sends telecom questions to one of these workers:
+      ims, paco, mco, mde, cms, platform, ran.
+      Use ONLY the document chunks below. Do not use outside knowledge.
+      Question: {query}
+      Expected worker: {expected}
+      Chunks (with their domain):
+      {chunks}
+      Answer in JSON only:
+      {"owner": "<worker or 'none'>",
+       "other_acceptable_owners": ["..."],
+       "answerable_from_chunks": true|false,
+       "clear_single_question": true|false,
+       "terms_not_in_chunks": ["..."],
+       "reason": "<one sentence>"}
+    output_schema:
+      owner: {type: string, enum: [ims, paco, mco, mde, cms, platform, ran, none]}
+      other_acceptable_owners: {type: array}
+      answerable_from_chunks: {type: boolean}
+      clear_single_question: {type: boolean}
+      terms_not_in_chunks: {type: array}
+      reason: {type: string}
+
+# ---------------------------------------------------------------------------------------------
+# 7. Verdict (first matching line wins)
+# ---------------------------------------------------------------------------------------------
+verdict_order:
+  - {verdict: DROP,         when: "MALFORMED or DUPLICATE or (SENSITIVE and not maskable)"}
+  - {verdict: HUMAN_REVIEW, when: "CONTRADICTION or JUDGE_DISAGREE"}
+  - {verdict: OUT_OF_SCOPE, when: "NOT_ANSWERABLE or FOREIGN_TERM or judge.owner == none"}
+  - {verdict: RELABEL,      when: "LABEL_SUSPECT and (R14 or R16 or judge) agree on the same other owner"}
+  - {verdict: MULTI_DOMAIN, when: "MULTI_DOMAIN or CROSS_DOMAIN or AMBIGUOUS or judge.other_acceptable_owners not empty"}
+  - {verdict: REWRITE,      when: "TYPO or UNKNOWN_ENTITY or OOV_TERM or MULTI_INTENT or TEMPLATE_HEAVY or TOO_VAGUE or SENSITIVE"}
+  - {verdict: VALID,        when: "no flags, or STRONG_VALID with only SHARED_TERMS_ONLY / UNANCHORED"}
+human_review:
+  always: [RELABEL, HUMAN_REVIEW]
+  sample: {verdict: VALID, share: human_sample_of_valid}
+
+# ---------------------------------------------------------------------------------------------
+# 8. Output columns (appended to the Excel)
+# ---------------------------------------------------------------------------------------------
+output_columns:
+  - pattern_key
+  - pattern_count
+  - entities
+  - unknown_entities
+  - typo_suggestions
+  - entity_owners
+  - anchors_by_worker
+  - shared_terms_found
+  - foreign_terms
+  - sensitive_found
+  - rag_max_similarity
+  - rag_top_domain
+  - rag_top_share
+  - rag_expected_share
+  - entity_in_expected_docs
+  - judge_owner
+  - judge_other_owners
+  - judge_reason
+  - flags
+  - verdict
+  - suggested_label
+  - accepted_workers          # for MULTI_DOMAIN rows, e.g. "ims|paco"
+  - reviewer_decision         # filled by a human
+
+# ---------------------------------------------------------------------------------------------
+# 9. Reporting (phase 4)
+# ---------------------------------------------------------------------------------------------
+report:
+  counts_by_verdict: true
+  counts_by_flag: true
+  router_accuracy:
+    scored_rows: [VALID, MULTI_DOMAIN]
+    multi_domain_correct_if: "picked in accepted_workers"
+    per_worker: true
+  fix_lists:
+    router_errors: "scored rows the router still gets wrong -> YAML / precedence rule"
+    dataset_errors: "RELABEL + REWRITE + DROP rows -> query generator / templates"
+  separate_test: {from: OUT_OF_SCOPE, expectation: "router declines or routes to fallback"}
