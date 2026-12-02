@@ -1,0 +1,90 @@
+flowchart TD
+  subgraph P0["PHASE 0 · Prepare inputs"]
+    direction LR
+    A1["Test set Excel<br/>Query · Expected Agent"]
+    A2["YAML catalog<br/>aliases · entities · owners"]
+    A3["RAG index<br/>chunks + domain metadata"]
+    A4["Foreign-term list<br/>other vendors · operators<br/>3rd-party systems"]
+    A5["Calibration set<br/>50 known-good + 50 known-bad"] --> A6["Pick similarity<br/>threshold"]
+  end
+
+  subgraph P1["PHASE 1 · Rules without LLM · every row"]
+    B1{"R1 malformed?<br/>R12 real IMSI / IP?"}
+    B2{"R2 duplicate?<br/>R3 same pattern,<br/>different label?"}
+    B3["R4 template-heavy · R5 entities exist<br/>R6 / R7 entity owners · R8 anchors<br/>R9 foreign terms · R10 not in corpus<br/>R11 two questions"]
+  end
+
+  subgraph P2["PHASE 2 · RAG evidence · every row · NO domain filter"]
+    C1["Search full corpus<br/>top 10 chunks"]
+    C2{"R13<br/>answerable?"}
+    C4{"R15<br/>evidence split<br/>across domains?"}
+    C3{"R14 / R16<br/>evidence domain =<br/>expected label?"}
+  end
+
+  subgraph P3["PHASE 3 · Check doubtful rows only"]
+    D1["LLM judge, run twice<br/>temperature 0 · own prompt"]
+    D2{"Both runs<br/>agree?"}
+    D3["Human review<br/>all suspects + 5% of VALID"]
+  end
+
+  subgraph V["VERDICT per row"]
+    V1["DROP"]
+    V2["REWRITE"]
+    V3["OUT_OF_SCOPE<br/>own 'should refuse' set"]
+    V4["RELABEL"]
+    V5["MULTI_DOMAIN<br/>list of accepted workers"]
+    V6["VALID"]
+  end
+
+  subgraph P4["PHASE 4 · Use the result"]
+    E1["Re-run router on<br/>VALID + MULTI_DOMAIN"]
+    E2["Real accuracy<br/>per worker"]
+    E3["Router errors →<br/>fix YAML + precedence rule"]
+    E4["Dataset errors →<br/>fix generator templates"]
+    E5["Separate test:<br/>router should say 'not mine'"]
+  end
+
+  A1 --> B1
+  A2 --> B3
+  A4 --> B3
+  A3 --> C1
+  A6 --> C2
+  B1 -- yes --> V1
+  B1 -- no --> B2
+  B2 -- duplicate --> V1
+  B2 -- contradiction --> D3
+  B2 -- no --> B3
+  B3 --> C1
+  C1 --> C2
+  C2 -- no --> V3
+  V3 --> E5
+  C2 -- yes --> C4
+  C4 -- yes --> V5
+  C4 -- no --> C3
+  C3 -- "yes, no rule flags" --> V6
+  C3 -- "no, or rule flags" --> D1
+  D1 --> D2
+  D2 -- no --> D3
+  D2 -- "yes: other owner" --> V4
+  D2 -- "yes: wording issue" --> V2
+  D2 -- "yes: label fine" --> V6
+  D3 --> V4
+  D3 --> V2
+  D3 --> V5
+  V6 -. "5% sample" .-> D3
+  V6 --> E1
+  V5 --> E1
+  E1 --> E2
+  E2 --> E3
+  V4 --> E4
+  V2 --> E4
+  V1 --> E4
+
+  classDef good fill:#d9f2e3,stroke:#1d8a4a,color:#0b3d20
+  classDef bad fill:#fbe4e4,stroke:#c62828,color:#5a1010
+  classDef mid fill:#fbefd9,stroke:#b86e00,color:#4a2c00
+  classDef judge fill:#e6eefc,stroke:#2f6fdb,color:#10264f
+  class V6 good
+  class V1,V3 bad
+  class V2,V4,V5 mid
+  class D1,D2,D3 judge
